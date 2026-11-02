@@ -6,7 +6,13 @@
   const colors=['#327d69','#b47b30','#4c769b','#955d87','#687c43','#a65348'];
   const names={plane:'Plano',line:'Segmento',box:'Ortoedro',prism:'Prisma',pyramid:'Pirámide',cylinder:'Cilindro',cone:'Cono'};
   const copy=value=>JSON.parse(JSON.stringify(value));
+  function parsePlaneSides(value){
+    if(!String(value).trim())return null;const parts=String(value).trim().split(/[,;\s]+/);
+    if(parts.some(p=>!/^\d+$/.test(p)))throw Error('Indica números de aristas entre 3 y 64 separados por comas.');
+    const sides=[...new Set(parts.map(Number))];if(sides.some(n=>n<3||n>64))throw Error('Indica números de aristas entre 3 y 64 separados por comas.');return sides;
+  }
   function validate(settings){
+    if(settings?.planeSides!=null&&(!Array.isArray(settings.planeSides)||!settings.planeSides.length||settings.planeSides.some(n=>!Number.isInteger(n)||n<3||n>64)))throw Error('Indica números de aristas entre 3 y 64 separados por comas.');
     if(!Number.isInteger(settings?.quantity)||settings.quantity<1||settings.quantity>100)throw Error('Elige entre 1 y 100 láminas.');
     for(const key of ['total',...groups]){
       const range=settings[key],minimum=key==='total'?1:0;
@@ -33,9 +39,10 @@
     const visible=source.entities.filter(e=>e.visible),templates={planes:visible.filter(e=>G.planar(e)),lines:visible.filter(e=>e.type==='line'),solids:visible.filter(e=>solids.includes(e.type))};
     const entities=[],sequence={};
     for(const key of groups)for(let i=0;i<chosen[key];i++){
-      const template=templates[key].length?pick(templates[key]):null,type=template?.type||(key==='planes'?'plane':key==='lines'?'line':pick(solids));
+      const template=templates[key].length?pick(templates[key]):null;let type=template?.type||(key==='planes'?'plane':key==='lines'?'line':pick(solids));
+      let e=template?copy(template):{type,color:colors[entities.length%colors.length],size:key==='planes'?[80,60,1]:key==='lines'?[80,1,1]:[40,40,50],sides:integer(3,8)};
+      if(key==='planes'&&settings.planeSides!=null){const n=pick(settings.planeSides);if(e.type==='circle'||G.planeOutline(e).length!==n)e=G.withPlaneOutline({...e,type:'plane'},G.regularOutline(e,n));type=e.type;}
       sequence[type]=(sequence[type]||0)+1;
-      const e=template?copy(template):{type,color:colors[entities.length%colors.length],size:key==='planes'?[80,60,1]:key==='lines'?[80,1,1]:[40,40,50],sides:integer(3,8)};
       Object.assign(e,{id:`batch-${index}-${entities.length}-${integer(0,0xffffffff).toString(36)}`,name:translate(names[type]||{circle:'Circunferencia',polygon:'Polígono'}[type])+' '+sequence[type],position:[integer(-55,55),integer(-45,45),integer(15,85)],rotation:[integer(-70,70),integer(-70,70),integer(-180,180)],visible:true,locked:false});
       delete e.infiniteLine;
       if((settings.infiniteLines||settings.prepareInfinite)&&e.type==='line')for(let attempt=0;attempt<24&&!BG.readableLine(e,settings.views||['front','top']);attempt++)e.rotation=e.rotation.map((angle,j)=>angle+[11.173,23.417,37.129][j]);
@@ -44,7 +51,7 @@
     const views=settings.views||['front','top'];
     let geometry=settings.connected?BG.connect(entities,random,settings.infiniteLines||settings.prepareInfinite?views:[],{avoidInteriorVertices:settings.avoidInteriorVertices,views}):settings.avoidInteriorVertices?BG.separateVertices(entities,random,views):entities;
     if(settings.infiniteLines)geometry=BG.extendLines(geometry,views);
-    const suffix=' · '+String(index).padStart(3,'0'),document=G.validate({format:'diedrico-web',version:1,name:String(source.name).slice(0,100-suffix.length)+suffix,entities:geometry,grid:source.grid});
+    const suffix=' · '+String(index).padStart(3,'0'),document=G.validate({format:'diedrico-web',version:1,name:String(source.name).slice(0,100-suffix.length)+suffix,entities:geometry,grid:source.grid,...(source.pointLabeling?{pointLabeling:copy(source.pointLabeling)}:{})});
     if(settings.avoidInteriorVertices&&!BG.verticesOutsidePlanes(document.entities,views))throw Error(BG.vertexError);
     return {document,counts:chosen};
   }
@@ -63,5 +70,5 @@
     const end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);
     return new Blob([...parts,...directory,end],{type:'application/zip'});
   }
-  const api={validate,counts,create,zip};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Batch=api;
+  const api={parsePlaneSides,validate,counts,create,zip};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Batch=api;
 })(globalThis);

@@ -44,23 +44,24 @@
       for(const s of source.fragments)for(const [lo,hi]of allowed){const r=s.range||[0,1],from=Math.max(lo,r[0]),to=Math.min(hi,r[1]);if(to-from>1e-8)segments.push({...s,a:G.lerp(a,b,from),b:G.lerp(a,b,to),range:[from,to]});}
     }
     // A punta projection can collapse both endpoints to the same paper point.
-    const triangles=scene.meshes.filter(m=>!G.planar(m.entity)).flatMap(m=>m.faces.flatMap(f=>f.slice(1,-1).map((_,i)=>[m.p[f[0]],m.p[f[i+1]],m.p[f[i+2]]])));
+    const triangles=scene.meshes.filter(m=>!G.planar(m.entity)).flatMap(m=>G.faceTriangles({...m,vertices:m.p}));
     for(const m of scene.meshes)if(eligible(m.entity))for(const [i,j]of m.edges){const a=m.p[i],b=m.p[j];if(Math.hypot(b[0]-a[0],b[1]-a[1])>1e-8)continue;for(const p of [a,b])if(planes.some(mask=>mask.id!==m.entity.id&&insidePolygon(p,mask.poly))){const hidden=triangles.some(tri=>{const depth=G.depthAt(p,...tri);return depth!==null&&depth>p[2]+1e-5;});if(options.hidden!==false||!hidden)markPoint(m.entity,p,hidden);}}
     return{segments,points};
   }
   function partialSegments(scene,options={},scale=1){return partialGeometry(scene,options,scale).segments;}
   const vertexKey=p=>p.map(v=>Math.round(v*1e6)).join(':');
-  function vertexLetters(entities){
-    const letters=new Map();
-    function letter(index){let out='';for(let i=index+1;i>0;i=Math.floor((i-1)/26))out=String.fromCharCode(65+(i-1)%26)+out;return out;}
-    for(const e of entities){const m=root.Geo.mesh(e);m.vertices.forEach((p,i)=>{if(m.curved&&!(e.type==='cone'&&i===m.vertices.length-1))return;const key=vertexKey(p);if(!letters.has(key))letters.set(key,letter(letters.size));});}
+  function vertexLetters(entities,options={}){
+    const G=root.Geo,letters=new Map(),counters={},config=options.pointLabeling,perPlane=config?.perPlane,order=options.planeOrder||entities.filter(G.planar).map(e=>e.id);
+    const alphabets={latin:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',latinLower:'abcdefghijklmnopqrstuvwxyz',greek:'αβγδεζηθικλμνξοπρστυφχψω',greekUpper:'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ'};
+    function letter(index,style){if(style==='numbers')return String(index+1);const alphabet=alphabets[style]||alphabets.latin;let out='';for(let i=index+1;i>0;i=Math.floor((i-1)/alphabet.length))out=alphabet[(i-1)%alphabet.length]+out;return out;}
+    for(const e of entities){const m=G.mesh(e),separate=perPlane&&G.planar(e),style=separate?G.planeAlphabet(config,Math.max(0,order.indexOf(e.id))):'latin';m.vertices.forEach((p,i)=>{if(m.curved&&!(e.type==='cone'&&i===m.vertices.length-1))return;const key=(separate?e.id+'|':'')+vertexKey(p);if(!letters.has(key)){const index=counters[style]||0;letters.set(key,letter(index,style));counters[style]=index+1;}});}
     return letters;
   }
   function drawVertexLabels(scene,transform,options){
-    const G=root.Geo,letters=options.vertexLetters||vertexLetters(scene.meshes.map(m=>m.entity)),suffix={top:'',front:"'",right:"''",left:"'''",back:"''''",bottom:"'''''"}[options.viewKey]||'',groups=new Map(),bb=options.labelBounds;
-    const triangles=scene.meshes.filter(m=>!G.planar(m.entity)).flatMap(m=>m.faces.flatMap(f=>f.slice(1,-1).map((_,i)=>[m.p[f[0]],m.p[f[i+1]],m.p[f[i+2]]])));
+    const G=root.Geo,letters=options.vertexLetters||vertexLetters(scene.meshes.map(m=>m.entity),options),suffix={top:'',front:"'",right:"''",left:"'''",back:"''''",bottom:"'''''"}[options.viewKey]||'',groups=new Map(),bb=options.labelBounds;
+    const triangles=scene.meshes.filter(m=>!G.planar(m.entity)).flatMap(m=>G.faceTriangles({...m,vertices:m.p}));
     for(const m of scene.meshes)m.p.forEach((p,i)=>{
-      const label=letters.get(vertexKey(m.vertices[i]));if(label===undefined)return;
+      const vertex=vertexKey(m.vertices[i]),label=letters.get(m.entity.id+'|'+vertex)??letters.get(vertex);if(label===undefined)return;
       const hidden=triangles.some(tri=>{const depth=G.depthAt(p,...tri);return depth!==null&&depth>p[2]+1e-5;});if(hidden&&options.hidden===false)return;
       const q=transform(p),key=q.map(v=>Math.round(v*1e6)).join(':'),group=groups.get(key);
       if(group){group.labels.add(label+suffix);group.hidden=group.hidden&&hidden;}
@@ -127,7 +128,7 @@
     const cw=Object.fromEntries(Object.entries(cols).map(([c,w])=>[c,w*k+padX])),rh=Object.fromEntries(Object.entries(rows).map(([r,h])=>[r,h*k+padY]));
     let x=10+(W-totalW)/2,y=bodyTop+(H-totalH)/2;const xs={},ys={};for(let c=cmin;c<=cmax;c++){xs[c]=x;x+=cw[c]+gap;}for(let r=rmin;r<=rmax;r++){ys[r]=y;y+=rh[r]+gap;}
     const cells={};for(const key of views){const[c,r]=placements[key],b=bounds[key];cells[key]={x:xs[c],y:ys[r],w:cw[c],h:rh[r],cx:xs[c]+cw[c]/2,cy:ys[r]+(rh[r]+header)/2,b};}
-    const trans=key=>p=>[cells[key].cx+(p[0]-cells[key].b.center[0])*k,cells[key].cy+(p[1]-cells[key].b.center[1])*k],letters=options.pointLabels?vertexLetters(entities):null;
+    const trans=key=>p=>[cells[key].cx+(p[0]-cells[key].b.center[0])*k,cells[key].cy+(p[1]-cells[key].b.center[1])*k],letters=options.pointLabels?vertexLetters(entities,{...options,pointLabeling:options.pointLabeling??doc.pointLabeling,planeOrder:doc.entities.filter(G.planar).map(e=>e.id)}):null;
     let defs='',content='';
     for(const key of views){const c=cells[key],clipTop=c.y+(showViewTitles?7:1);defs+=`<clipPath id="clip-${key}"><rect x="${n(c.x+1)}" y="${n(clipTop)}" width="${n(c.w-2)}" height="${n(c.y+c.h-1-clipTop)}"/></clipPath>`;
       content+=`<g data-view="${key}">${showViewFrames?`<rect data-purpose="view-frame" x="${n(c.x)}" y="${n(c.y)}" width="${n(c.w)}" height="${n(c.h)}" fill="none" stroke="#dfe5df" stroke-width=".16"/>`:''}${showViewTitles?`<rect x="${n(c.x+.2)}" y="${n(c.y+.2)}" width="${n(c.w-.4)}" height="6.5" fill="#fff"/><text data-purpose="view-title" x="${n(c.x+3)}" y="${n(c.y+4.5)}" font-size="2.8" fill="#526657">${t(G.VIEW_NAMES[key])}</text>`:''}<g clip-path="url(#clip-${key})">`;

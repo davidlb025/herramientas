@@ -84,6 +84,35 @@
     'Ningún vértice queda dentro de la proyección de otro plano en las vistas elegidas. Se permiten cruces de aristas.':'Cap vèrtex queda dins de la projecció d’un altre pla a les vistes triades. Es permeten encreuaments d’arestes.',
     'No se ha podido generar sin vértices dentro de otros planos. Reduce los elementos, elige menos vistas o desactiva la restricción.':'No s’ha pogut generar sense vèrtexs dins dels altres plans. Redueix els elements, tria menys vistes o desactiva la restricció.'
   });
+  Object.assign(CA,{
+  "Contorno de la base": "Contorn de la base",
+  "Aristas del contorno": "Arestes del contorn",
+  "Crear regular": "Crea regular",
+  "Crear regular sustituye el contorno actual. Usa Dividir o Eliminar para conservar su forma.": "Crea regular substitueix el contorn actual. Fes servir Divideix o Elimina per conservar-ne la forma.",
+  "Aristas totales:": "Arestes totals:",
+  "Edita la base; la altura se conserva y las aristas laterales se actualizan. Un ortoedro o cilindro pasa a prisma; un cono pasa a pirámide.": "Edita la base; es conserva l’alçada i s’actualitzen les arestes laterals. Un ortoedre o cilindre passa a prisma; un con passa a piràmide.",
+  "Elige un número entero entre 3 y 64.": "Tria un nombre enter entre 3 i 64.",
+  "El número de lados debe estar entre 3 y 64.": "El nombre de costats ha d’estar entre 3 i 64.",
+  "El contorno admite hasta 64 vértices.": "El contorn admet fins a 64 vèrtexs.",
+  "El contorno necesita al menos tres vértices.": "El contorn necessita almenys tres vèrtexs.",
+  "La base debe rodear el eje de la pirámide sin cruzar sus caras laterales.": "La base ha d’envoltar l’eix de la piràmide sense encreuar les seves cares laterals.",
+  "El número de lados no coincide con el contorno.": "El nombre de costats no coincideix amb el contorn.",
+  "Las caras del sólido no se pueden triangular.": "Les cares del sòlid no es poden triangular.",
+  "La configuración de alfabetos no es válida.": "La configuració d’alfabets no és vàlida.",
+  "Alfabetos diferentes por plano": "Alfabets diferents per pla",
+  "Elige letras, números o griego para cada plano. La secuencia continúa si repites un alfabeto. El lote aplica este orden y lo repite para los planos adicionales.": "Tria lletres, números o grec per a cada pla. La seqüència continua si repeteixes un alfabet. El lot aplica aquest ordre i el repeteix per als plans addicionals.",
+  "Letras · A, B, C": "Lletres · A, B, C",
+  "Letras · a, b, c": "Lletres · a, b, c",
+  "Números · 1, 2, 3": "Números · 1, 2, 3",
+  "Griego · α, β, γ": "Grec · α, β, γ",
+  "Griego · Α, Β, Γ": "Grec · Α, Β, Γ",
+  "Alfabeto de": "Alfabet de",
+  "Sin planos: el generador alternará letras, números y griego.": "Sense plans: el generador alternarà lletres, números i grec.",
+  "Aristas permitidas por plano": "Arestes permeses per pla",
+  "Sin restricción": "Sense restricció",
+  "Escribe 3 para solo triángulos, o 3, 4 para triángulos y cuadriláteros. Admite de 3 a 64; vacío conserva los contornos de la escena.": "Escriu 3 per a només triangles, o 3, 4 per a triangles i quadrilàters. Admet de 3 a 64; buit conserva els contorns de l’escena.",
+  "Indica números de aristas entre 3 y 64 separados por comas.": "Indica nombres d’arestes entre 3 i 64 separats per comes."
+});
   function translate(text,language='ca'){
     if(language!=='ca')return text;const raw=String(text),s=raw.trim(),before=raw.slice(0,raw.indexOf(s)),after=raw.slice(raw.indexOf(s)+s.length);if(!s)return raw;
     let out=CA[s];if(out===undefined){if(s.endsWith(' añadido'))out=s.slice(0,-8)+' afegit';else if(s.endsWith(' · bloqueado'))out=translate(s.slice(0,-12),language)+' · bloquejat';else if(s.startsWith('Verdadera magnitud de '))out='Veritable magnitud de '+s.slice('Verdadera magnitud de '.length);else if(s.startsWith('Longitud real de '))out='Longitud real de '+s.slice(17);else if(s.startsWith('Ver ')&&s.endsWith(' de canto'))out='Mostra '+s.slice(4,-9)+' de cantell';else if(s.startsWith('Ver ')&&s.endsWith(' de punta'))out='Mostra '+s.slice(4,-9)+' de punta';else if(s.startsWith('De canto · '))out='De cantell · '+s.slice(11);else if(s.startsWith('Posición '))out='Posició '+s.slice(9);else if(s.startsWith('Rotación '))out='Rotació '+s.slice(9);else if(s.startsWith('Dimensión '))out='Dimensió '+s.slice(10);else for(const[a,b]of PREFIXES)if(s.startsWith(a)){out=b+(a.startsWith('No se pudo')?translate(s.slice(a.length),language):s.slice(a.length));break;}}

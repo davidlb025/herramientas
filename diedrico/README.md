@@ -60,7 +60,7 @@ V: explorar. G: mover. R: rotar. S: escalar. F: encuadrar. Escape: cancelar gest
 
 ## Verificación
 
-Ejecuta `node --test tests/*.test.cjs`. Las 88 pruebas cubren rotaciones e inversas, bases de cámara, VM/canto y longitud real, planos por puntos, intersecciones, oclusión analítica, figuras y cámaras, las 63 combinaciones de vistas, límites de escala, validación de datos y contraste de etiquetas. Incluyen contornos cóncavos, división y eliminación de aristas, conservación del plano soporte, longitudes con extremo fijo, traducciones y recuperación de contornos al guardar. Las pruebas de lámina verifican pies personalizados u ocultos, puntos homólogos, mitras a 45°, títulos ocultables y recorte parcial por interiores de planos, puntos en los extremos interiores, cruces, concavidad, oclusión y separación física en papel.
+Ejecuta `node --test tests/*.test.cjs`. Las pruebas cubren rotaciones e inversas, bases de cámara, VM/canto y longitud real, planos por puntos, intersecciones, oclusión analítica, figuras y cámaras, las 63 combinaciones de vistas, límites de escala, validación de datos y contraste de etiquetas. Incluyen contornos cóncavos, división y eliminación de aristas, conservación del plano soporte, longitudes con extremo fijo, traducciones y recuperación de contornos al guardar. Las pruebas de lámina verifican pies personalizados u ocultos, puntos homólogos, mitras a 45°, títulos ocultables y recorte parcial por interiores de planos, puntos en los extremos interiores, cruces, concavidad, oclusión y separación física en papel.
 
 Comprobado además en navegador: creación, coordenadas, historial, arrastre de eje, VM/canto, descargas reales JSON/SVG/PNG, reapertura de proyecto y control de escala. Interfaz inspeccionada a 1440 × 900, 960 × 780 y 390 × 844. Las pruebas táctiles automatizadas no sustituyen una comprobación sobre dispositivo físico.
 
@@ -134,3 +134,16 @@ Activa **Recta infinita** para prolongar cada recta hasta que sus extremos sobre
 Las pruebas comprueban cadenas y parejas desconectadas, falsos cruces por proyección, parches finitos y concavidades, todas las clases de figuras, rangos compatibles con la conexión, conservación de plantillas, prolongaciones en las seis vistas y bytes binarios del ZIP PNG. La comprobación en navegador verifica generación sin descargas, las tres descargas independientes, cancelación y conservación de opciones y escenas.
 
 Las pruebas de extremos verifican la misma pareja A/B en las seis vistas, la unión exacta de sus correspondencias, márgenes de 8 mm con varias escalas y separaciones, el ajuste mínimo asimétrico y la coincidencia entre el JSON y la geometría dibujada.
+
+
+### Aristas de sólidos, filtro de planos y alfabetos
+
+En **Propiedades → Contorno de la base**, los sólidos permiten mover vértices o aristas, dividir aristas y eliminar vértices o aristas, igual que los planos. Se modifica el contorno de la base en U/V; las bases de un prisma comparten ese contorno y las caras laterales se reconstruyen conservando la altura. El vértice superior de una pirámide conserva su posición. **Aristas del contorno → Crear regular** sustituye el contorno por un polígono regular de 3 a 64 lados. Dividir y eliminar cambian el número sin sustituir el resto de la forma. Las aristas totales son 3n para prismas y 2n para pirámides.
+
+Al editar su base, un ortoedro o cilindro pasa a prisma y un cono pasa a pirámide. Las curvas sin editar mantienen su aproximación y representación originales. Los prismas admiten bases cóncavas simples; las bases de pirámides deben rodear su eje sin cruzar caras laterales. Los contornos y tipos resultantes se guardan en JSON, conservan Deshacer/Rehacer y se usan en todas las vistas y exportaciones.
+
+En **Generar múltiples → Aristas permitidas por plano**, escribe `3` para generar únicamente triángulos, `3, 4` para permitir triángulos y cuadriláteros, o cualquier lista de enteros de 3 a 64. Cada plano elige su número de esa lista. El filtro también se aplica a polígonos y circunferencias usados como plantillas: si no coinciden, se crea un contorno poligonal con el número solicitado. Vacío mantiene el comportamiento anterior y reutiliza los contornos de la escena.
+
+En **Preparar lámina**, activa **Alfabetos diferentes por plano** y elige para cada plano letras mayúsculas, números, griego minúsculo, letras minúsculas o griego mayúsculo. Por defecto se alternan en ese orden. Si se repite un alfabeto, su secuencia continúa para evitar etiquetas duplicadas; las primas siguen distinguiendo planta, alzado y perfiles. Dos planos que comparten un vértice pueden tener etiquetas propias. Sin activar esta opción se conserva el alfabeto global anterior.
+
+La configuración de alfabetos se guarda en el proyecto y se copia a las láminas del lote por orden de planos, repitiendo la selección para los planos adicionales. Los alfabetos también se aplican a SVG, PNG e impresión/PDF. Todos los controles y mensajes nuevos están disponibles en español y catalán.

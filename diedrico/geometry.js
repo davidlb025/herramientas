@@ -17,6 +17,9 @@
   }
   function inverseRotate(p,r) {let [a,b,c]=p;const [x,y,z]=r.map(v=>-v*rad);[a,b]=[a*Math.cos(z)-b*Math.sin(z),a*Math.sin(z)+b*Math.cos(z)];[a,c]=[a*Math.cos(y)+c*Math.sin(y),-a*Math.sin(y)+c*Math.cos(y)];return[a,b*Math.cos(x)-c*Math.sin(x),b*Math.sin(x)+c*Math.cos(x)];}
   const world = (p,e) => add(rotate(p,e.rotation),e.position);
+  const isSolid=e=>!!e&&['box','cylinder','cone','prism','pyramid'].includes(e.type);
+  const ALPHABETS=['latin','numbers','greek','latinLower','greekUpper'];
+  const planeAlphabet=(config,index)=>config?.alphabets?.length?config.alphabets[index%config.alphabets.length]:ALPHABETS[index%ALPHABETS.length];
   function mesh(e) {
     const [w,d,h]=e.size, v=[], faces=[], edges=[];let curved=false;
     const edge=(a,b)=>edges.push([a,b]);
@@ -24,7 +27,7 @@
     else if(e.type==='line') {v.push([-w/2,0,0],[w/2,0,0]);edge(0,1);}
     else if(e.type==='plane') {v.push(...planeOutline(e).map(p=>[...p,0]));faces.push(v.map((_,i)=>i));for(let i=0;i<v.length;i++)edge(i,(i+1)%v.length);}
     else if(e.type==='circle'||e.type==='polygon') {
-      const n=e.type==='circle'?96:e.sides;curved=e.type==='circle';for(let i=0;i<n;i++)v.push([w/2*Math.cos(i*2*Math.PI/n),d/2*Math.sin(i*2*Math.PI/n),0]);for(let i=0;i<n;i++)edge(i,(i+1)%n);if(e.type==='polygon')faces.push(v.map((_,i)=>i));
+      const n=e.type==='circle'?96:e.sides;curved=e.type==='circle';for(const p of e.type==='polygon'?planeOutline(e):regularCurve(e,n))v.push([...p,0]);for(let i=0;i<n;i++)edge(i,(i+1)%n);if(e.type==='polygon')faces.push(v.map((_,i)=>i));
     }
     else if(e.type==='box') {
       v.push([-w/2,-d/2,-h/2],[w/2,-d/2,-h/2],[w/2,d/2,-h/2],[-w/2,d/2,-h/2],[-w/2,-d/2,h/2],[w/2,-d/2,h/2],[w/2,d/2,h/2],[-w/2,d/2,h/2]);
@@ -32,7 +35,7 @@
     }
     else if(['cylinder','cone','prism','pyramid'].includes(e.type)) {
       curved=e.type==='cylinder'||e.type==='cone';const n=curved?64:e.sides, apex=e.type==='cone'||e.type==='pyramid';
-      for(let i=0;i<n;i++)v.push([w/2*Math.cos(i*2*Math.PI/n),d/2*Math.sin(i*2*Math.PI/n),-h/2]);
+      const base=curved?regularOutline(e,n):planeOutline(e);for(const p of base)v.push([...p,-h/2]);
       if(apex)v.push([0,0,h/2]);else for(let i=0;i<n;i++)v.push([v[i][0],v[i][1],h/2]);
       faces.push(Array.from({length:n},(_,i)=>n-1-i));if(!apex)faces.push(Array.from({length:n},(_,i)=>i+n));
       for(let i=0;i<n;i++){const j=(i+1)%n;faces.push(apex?[i,j,n]:[i,j,j+n,i+n]);edge(i,j);if(!apex)edge(i+n,j+n);if(!curved)edge(i,apex?n:i+n);}
@@ -61,6 +64,23 @@
     const u=((b[1]-c[1])*(p[0]-c[0])+(c[0]-b[0])*(p[1]-c[1]))/den;
     const v=((c[1]-a[1])*(p[0]-c[0])+(a[0]-c[0])*(p[1]-c[1]))/den;
     if(u< -EPS||v< -EPS||u+v>1+EPS)return null;return u*a[2]+v*b[2]+(1-u-v)*c[2];
+  }
+  // Ear clipping keeps concave editable bases from occluding their own cut-outs.
+  function faceTriangles(m){
+    return m.faces.flatMap(face=>{
+      const normal=[0,0,0];face.forEach((id,i)=>{const p=m.vertices[id],q=m.vertices[face[(i+1)%face.length]];for(let k=0;k<3;k++)normal[k]+=(p[(k+1)%3]-q[(k+1)%3])*(p[(k+2)%3]+q[(k+2)%3]);});
+      const drop=normal.map(Math.abs).indexOf(Math.max(...normal.map(Math.abs))),axes=[0,1,2].filter(k=>k!==drop),p=id=>axes.map(k=>m.vertices[id][k]),turn=(a,b,c)=>cross2(sub(p(b),p(a)),sub(p(c),p(a)));
+      const ids=[...face],triangles=[],area=ids.reduce((sum,id,i)=>sum+cross2(p(id),p(ids[(i+1)%ids.length])),0),sign=Math.sign(area);if(!sign)return [];
+      while(ids.length>3){let found=false;
+        for(let i=0;i<ids.length;i++){const a=ids[(i+ids.length-1)%ids.length],b=ids[i],c=ids[(i+1)%ids.length],t=sign*turn(a,b,c);
+          if(Math.abs(t)<=EPS){ids.splice(i,1);found=true;break;}
+          if(t<0||ids.some(id=>id!==a&&id!==b&&id!==c&&sign*turn(a,b,id)>=-EPS&&sign*turn(b,c,id)>=-EPS&&sign*turn(c,a,id)>=-EPS))continue;
+          triangles.push([a,b,c].map(id=>m.vertices[id]));ids.splice(i,1);found=true;break;
+        }
+        if(!found)throw Error('Las caras del sólido no se pueden triangular.');
+      }
+      if(ids.length===3)triangles.push(ids.map(id=>m.vertices[id]));return triangles;
+    });
   }
   function cross2(a,b){return a[0]*b[1]-a[1]*b[0];}
   function convexHull(points){
@@ -99,7 +119,7 @@
   function crossingT(a,b,c,d) {const ab=sub(b,a),cd=sub(d,c),den=cross2(ab,cd);if(Math.abs(den)<EPS)return null;const t=cross2(sub(c,a),cd)/den,u=cross2(sub(c,a),ab)/den;return t>EPS&&t<1-EPS&&u>=-EPS&&u<=1+EPS?t:null;}
   function projectedScene(entities,b,{occlude=true}={}) {
     const triangles=[],segments=[],points=[],pmeshes=projectedMeshes(entities,b);
-    for(const m of pmeshes) if(!planar(m.entity))for(const face of m.faces)for(let i=1;i<face.length-1;i++)triangles.push([m.p[face[0]],m.p[face[i]],m.p[face[i+1]]]);
+    for(const m of pmeshes)if(!planar(m.entity))for(const triangle of faceTriangles(m))triangles.push(triangle.map(p=>project(p,b)));
     for(const m of pmeshes) {
       const ee=[...m.edges];
       // Curved solids contribute their silhouette generators, not mesh seams.
@@ -136,7 +156,16 @@
     return {...e,size:[value,...e.size.slice(1)],position:add(e.position,rotate([shift,0,0],e.rotation))};
   }
   // Coordinates stay in the supporting plane. Resizing scales about its original origin.
-  function planeOutline(e){return(e.outline||[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]]).map(p=>[p[0]*e.size[0],p[1]*e.size[1]]);}
+  const regularCurve=(e,count)=>Array.from({length:count},(_,i)=>[e.size[0]/2*Math.cos(i*2*Math.PI/count),e.size[1]/2*Math.sin(i*2*Math.PI/count)]);
+  function regularOutline(e,count){
+    if(!Number.isInteger(count)||count<3||count>64)throw Error('Elige un número entero entre 3 y 64.');
+    return regularCurve(e,count);
+  }
+  function planeOutline(e){
+    if(e.outline)return e.outline.map(p=>[p[0]*e.size[0],p[1]*e.size[1]]);
+    if(['prism','pyramid','polygon','cylinder','cone'].includes(e.type))return regularOutline(e,['cylinder','cone'].includes(e.type)?64:e.sides);
+    return[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(p=>[p[0]*e.size[0],p[1]*e.size[1]]);
+  }
   function validateOutline(points){
     if(!Array.isArray(points)||points.length<3||points.length>64||points.some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>!Number.isFinite(v)||Math.abs(v)>1e8)))throw Error('El contorno necesita entre 3 y 64 vértices con coordenadas válidas.');
     const n=points.length,turn=(a,b,c)=>cross2(sub(b,a),sub(c,a)),on=(p,a,b)=>Math.abs(turn(a,b,p))<EPS&&p.every((v,i)=>v>=Math.min(a[i],b[i])-EPS&&v<=Math.max(a[i],b[i])+EPS);
@@ -148,12 +177,18 @@
   function withPlaneOutline(e,points){
     validateOutline(points);const dims=[0,1].map(i=>Math.max(...points.map(p=>p[i]))-Math.min(...points.map(p=>p[i])));
     if(dims.some(v=>v<.1||v>10000))throw Error('El ancho y fondo del contorno deben estar entre 0,1 y 10000 mm.');
-    return{...e,size:[...dims,e.size[2]],outline:points.map(p=>p.map((v,i)=>v/dims[i]))};
+    const type={box:'prism',cylinder:'prism',cone:'pyramid'}[e.type]||e.type;
+    if(type==='pyramid')validatePyramidBase(points);
+    return{...e,type,size:[...dims,e.size[2]],...(isSolid(e)||type==='polygon'?{sides:points.length}:{}),outline:points.map(p=>p.map((v,i)=>v/dims[i]))};
+  }
+  function validatePyramidBase(points){
+    const area=points.reduce((sum,p,i)=>sum+cross2(p,points[(i+1)%points.length]),0),sign=Math.sign(area);
+    if(points.some((p,i)=>sign*cross2(sub(points[(i+1)%points.length],p),mul(p,-1))<=EPS))throw Error('La base debe rodear el eje de la pirámide sin cruzar sus caras laterales.');
   }
   function editPlane(e,action,index,delta=[0,0]){
     const p=planeOutline(e),n=p.length;if(!Number.isInteger(index)||index<0||index>=n)throw Error('Elige un vértice o una arista.');
-    if(action==='split'){if(n>=64)throw Error('El plano admite hasta 64 vértices.');p.splice(index+1,0,lerp(p[index],p[(index+1)%n],.5));}
-    else if(action==='delete'||action==='collapse'){if(n<=3)throw Error('El plano necesita al menos tres vértices.');if(action==='collapse'){p[index]=lerp(p[index],p[(index+1)%n],.5);p.splice((index+1)%n,1);}else p.splice(index,1);}
+    if(action==='split'){if(n>=64)throw Error('El contorno admite hasta 64 vértices.');p.splice(index+1,0,lerp(p[index],p[(index+1)%n],.5));}
+    else if(action==='delete'||action==='collapse'){if(n<=3)throw Error('El contorno necesita al menos tres vértices.');if(action==='collapse'){p[index]=lerp(p[index],p[(index+1)%n],.5);p.splice((index+1)%n,1);}else p.splice(index,1);}
     else if(action==='vertex'||action==='edge'){p[index]=add(p[index],delta);if(action==='edge')p[(index+1)%n]=add(p[(index+1)%n],delta);}
     else throw Error('Elige un vértice o una arista.');return withPlaneOutline(e,p);
   }
@@ -180,14 +215,15 @@
     const entities=input.entities.map(e=>{
       if(!e||!types.includes(e.type)||typeof e.id!=='string'||e.id.length>80||ids.has(e.id)||typeof e.name!=='string'||e.name.length>100||!/^#[0-9a-f]{6}$/i.test(e.color))throw Error('Hay un elemento con datos no válidos.');ids.add(e.id);
       for(const key of ['position','rotation','size'])if(!Array.isArray(e[key])||e[key].length!==3||e[key].some(n=>typeof n!=='number'||!Number.isFinite(n)||Math.abs(n)>10000)||(key==='size'&&e[key].some(n=>n<.1)))throw Error('Las coordenadas deben ser finitas y las dimensiones positivas (0,1–10000 mm).');
-      if(!Number.isInteger(e.sides)||e.sides<3||e.sides>24)throw Error('El número de lados debe estar entre 3 y 24.');
-      if(e.outline!==undefined){if(e.type!=='plane'||!Array.isArray(e.outline)||e.outline.some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>typeof v!=='number'||!Number.isFinite(v)||Math.abs(v)>1e5)))throw Error('El contorno contiene datos no válidos.');validateOutline(planeOutline(e));}
+      if(!Number.isInteger(e.sides)||e.sides<3||e.sides>64)throw Error('El número de lados debe estar entre 3 y 64.');
+      if(e.outline!==undefined){if(!['plane','prism','pyramid','polygon'].includes(e.type)||!Array.isArray(e.outline)||e.outline.some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>typeof v!=='number'||!Number.isFinite(v)||Math.abs(v)>1e5)))throw Error('El contorno contiene datos no válidos.');validateOutline(planeOutline(e));if(e.type==='pyramid')validatePyramidBase(planeOutline(e));if(e.type!=='plane'&&e.outline.length!==e.sides)throw Error('El número de lados no coincide con el contorno.');}
       return{id:e.id,type:e.type,name:e.name,color:e.color,position:[...e.position],rotation:[...e.rotation],size:[...e.size],sides:e.sides,visible:e.visible!==false,locked:e.locked===true,...(e.outline?{outline:e.outline.map(p=>[...p])}:{}),...(e.type==='line'&&e.infiniteLine===true?{infiniteLine:true}:{})};
     });
     let workAxis=null;if(input.workAxis!=null){const a=input.workAxis;for(const key of ['origin','direction'])if(!Array.isArray(a[key])||a[key].length!==3||a[key].some(v=>typeof v!=='number'||!Number.isFinite(v)||Math.abs(v)>10000))throw Error('El eje común contiene coordenadas no válidas.');if(length(a.direction)<EPS)throw Error('El eje común necesita una dirección.');workAxis={origin:[...a.origin],direction:unit(a.direction),label:String(a.label||'Eje común').slice(0,100),members:Array.isArray(a.members)?[...new Set(a.members.filter(id=>ids.has(id)))]:[]};}
-    return{format:'diedrico-web',version:1,name:String(input.name||'Sin título').slice(0,100),entities,grid:[1,2,5,10,20,50].includes(input.grid)?input.grid:10,...(workAxis?{workAxis}:{})};
+    let pointLabeling;if(input.pointLabeling!==undefined){const p=input.pointLabeling;if(!p||typeof p.perPlane!=='boolean'||!Array.isArray(p.alphabets)||p.alphabets.length>120||p.alphabets.some(a=>!ALPHABETS.includes(a)))throw Error('La configuración de alfabetos no es válida.');pointLabeling={perPlane:p.perPlane,alphabets:[...p.alphabets]};}
+    return{format:'diedrico-web',version:1,name:String(input.name||'Sin título').slice(0,100),entities,grid:[1,2,5,10,20,50].includes(input.grid)?input.grid:10,...(workAxis?{workAxis}:{}),...(pointLabeling?{pointLabeling}:{})};
   }
   const api={EPS,rad,add,sub,mul,dot,cross,length,unit,lerp,contrast,textColor,rotate,inverseRotate,world,mesh,basis,CAMERAS,VIEW_NAMES,project,bounds,planar,planeFrame,elementCamera,depthAt,projectedScene,linePlane,planeIntersection,planeFromPoints,lineFromPoints,eulerFromFrame,axisRotate,rotateEntity,alignVector,alignedToAxis,axisAngleForProjection,orientForProjection,validate};
-  Object.assign(api,{resizeLine,planeOutline,validateOutline,withPlaneOutline,editPlane,planeScreenDelta,projectedMeshes,fitInfiniteLines});
+  Object.assign(api,{isSolid,ALPHABETS,planeAlphabet,faceTriangles,regularOutline,resizeLine,planeOutline,validateOutline,withPlaneOutline,editPlane,planeScreenDelta,projectedMeshes,fitInfiniteLines});
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Geo=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

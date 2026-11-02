@@ -2,7 +2,7 @@
 (()=>{
   let running=false,cancelled=false,results=[],archives={},resultFormat='a4',page=0,archiveName='';
   const dialog=$('batch-dialog'),t=I18n.t,downloadIds=['batch-download-svg','batch-download-png','batch-download-json','batch-print'];
-  function settings(){return{quantity:$('batch-quantity').valueAsNumber,connected:$('batch-connected').checked,infiniteLines:$('batch-infinite-lines').checked,avoidInteriorVertices:$('batch-outside-vertices').checked,...Object.fromEntries(['total','planes','lines','solids'].map(key=>[key,['min','max'].map(end=>$(`batch-${key}-${end}`).valueAsNumber)]))};}
+  function settings(){return{quantity:$('batch-quantity').valueAsNumber,planeSides:Batch.parsePlaneSides($('batch-plane-sides').value),connected:$('batch-connected').checked,infiniteLines:$('batch-infinite-lines').checked,avoidInteriorVertices:$('batch-outside-vertices').checked,...Object.fromEntries(['total','planes','lines','solids'].map(key=>[key,['min','max'].map(end=>$(`batch-${key}-${end}`).valueAsNumber)]))};}
   function summary(){
     refreshSheetFooter();const options=sheetOptions();
     $('batch-config').textContent=[options.format.toUpperCase(),$('sheet-scale').selectedOptions[0].textContent,options.views.map(key=>t(G.VIEW_NAMES[key])).join(', ')||t('Selecciona al menos una vista.')].join(' · ');

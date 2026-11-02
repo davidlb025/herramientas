@@ -29,7 +29,7 @@
 
 /* Batch range grid: the label takes the remaining width beside two 88px fields. */
 .batch-dialog{width:620px}.batch-fields{border:0;padding:20px;min-width:0}.batch-quantity{display:grid;grid-template-columns:1fr 100px;align-items:center;gap:16px;font-size:14px}.batch-fields input{width:100%;min-width:0;min-height:40px;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}.batch-ranges{width:100%;border-collapse:collapse;margin-top:24px;table-layout:fixed}.batch-ranges caption{text-align:left;font-size:14px;font-weight:600;margin-bottom:12px}.batch-ranges th{font-size:13px;font-weight:500;text-align:left}.batch-ranges thead th{color:var(--muted);font-size:12px;font-weight:400}.batch-ranges th:not(:first-child),.batch-ranges td{width:88px;text-align:right;padding-left:10px}.batch-ranges td,.batch-ranges tbody th{padding-block:5px}.batch-fields>.field-note{margin-top:12px;line-height:1.6}.batch-settings{display:flex;align-items:center;gap:12px;border-block:1px solid var(--line);margin-top:18px;padding-block:12px}.batch-settings p{flex:1;min-width:0;font-size:12px;line-height:1.6;color:var(--muted)}.batch-settings button{flex:none;font-size:12px}.batch-message{margin:0 20px 12px;font-size:13px;line-height:1.6}.batch-message:empty{display:none}.batch-dialog progress{display:block;width:calc(100% - 40px);margin:0 20px 18px;accent-color:var(--accent)}.batch-results{padding:0 20px}.batch-preview-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;font-variant-numeric:tabular-nums}.batch-preview{background:#e4e9e3;padding:12px}.batch-preview svg{display:block;width:100%;height:auto;background:#fff}.batch-dialog .dialog-footer{flex-wrap:wrap;margin-top:16px}.batch-dialog [hidden]{display:none!important}
-@media(max-width:1150px) and (min-width:901px){.file-actions .btn-label{display:none}.file-actions button{flex:none}.project-name{min-width:70px}}
+@media(max-width:1150px) and (min-width:601px){.file-actions .btn-label{display:none}.file-actions button{flex:none}.project-name{min-width:70px}}
 @media(max-width:600px){.batch-fields{padding:16px}.batch-fields input{font-size:16px;min-height:44px}.batch-dialog .dialog-head{padding:16px}.batch-ranges th:not(:first-child),.batch-ranges td{width:72px}.batch-ranges th{font-size:12px}.batch-settings{align-items:flex-start;flex-direction:column}.batch-settings button{min-height:44px}.batch-dialog .dialog-footer{padding:14px 16px;gap:8px}.batch-dialog .dialog-footer button{min-height:44px;flex:1}.batch-results{padding-inline:16px}.batch-preview-nav button{min-width:44px;min-height:44px}.export-buttons #sheet-batch-btn{grid-column:span 2}}
 @media(max-width:380px){.file-actions #help-btn{display:none}}
 @media print{#print-area .print-sheet{break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}#print-area .print-sheet:last-child{break-after:auto;page-break-after:auto}}
@@ -38,3 +38,19 @@
 @media(max-width:380px){.file-actions #sheet-btn{width:33px;padding:6px}.file-actions #sheet-btn>span:last-child{display:none}}
 .batch-constraints{margin-top:18px;padding-block:12px;border-block:1px solid var(--line)}.batch-constraints .check{align-items:flex-start;font-size:13px;line-height:1.5}.batch-constraints .check input{width:16px;height:16px;min-height:0;flex:none;margin-top:2px}.batch-constraints .field-note{margin:4px 0 14px 24px;line-height:1.6}.batch-constraints .field-note:last-child{margin-bottom:0}.batch-dialog .dialog-footer button{font-size:12px}.batch-dialog .dialog-footer{gap:6px}
 @media(max-width:600px){.batch-constraints .check{min-height:36px}.batch-constraints .check input{min-width:20px;min-height:20px}.batch-constraints .field-note{margin-left:28px}.batch-dialog .dialog-footer button{flex:1 1 calc(33% - 6px);white-space:nowrap;min-height:44px}.batch-dialog .dialog-footer #batch-generate{flex-basis:100%}}
+
+/* These controls share the existing property and export columns. */
+#outline-count-form>label{display:block;font-size:12px;margin:10px 0 6px}
+#outline-count-form .row input{width:64px;flex:1;min-width:0}
+#outline-count-form .row button{font-size:12px;white-space:normal}
+.alphabet-controls[hidden]{display:none!important}
+.alphabet-controls{margin:4px 0 12px;min-width:0}
+.alphabet-controls>.field-note{margin-bottom:10px}
+.alphabet-row{display:grid;gap:5px;margin-top:12px;font-size:12px;min-width:0}
+.alphabet-row>span{overflow-wrap:anywhere}
+.alphabet-row select{width:100%;min-width:0;font-size:12px}
+.batch-plane-sides{margin-top:18px}
+.batch-plane-sides .stack{display:grid;gap:7px;font-size:13px}
+.batch-plane-sides input{text-align:left}
+.batch-plane-sides .field-note{margin-top:7px;line-height:1.6}
+@media(max-width:600px){.alphabet-row select{font-size:16px;min-height:44px}#outline-count-form .row button{min-height:44px}}
