@@ -112,7 +112,19 @@ Cada lámina varía posiciones y orientaciones. Si la escena contiene elementos 
 
 Se utilizan las vistas, escala, formato, trazos parciales, nombres, colores, cuadrícula, correspondencias y pie configurados en **Lámina y exportar**. **Configurar lámina** abre esos ajustes. El lote exporta todos sus elementos, independientemente del filtro de selección individual. Si una escala fija no cabe, se indica la lámina afectada para corregir el ajuste, sin cambiar automáticamente la escala.
 
-Al pulsar **Generar** se prepara el lote y se muestra la vista previa, sin iniciar descargas. Después puedes elegir **ZIP SVG**, **ZIP PNG** (8 píxeles por milímetro) o **ZIP JSON** con los proyectos editables. Cada archivo ZIP contiene únicamente los archivos del formato elegido, con la misma numeración y las mismas escenas. Puedes descargar varios formatos del mismo lote. **Imprimir / PDF** imprime una lámina por página con el mismo formato. Tanto la generación como la preparación de un ZIP se pueden cancelar; cancelar una exportación conserva las láminas. Funciona sin conexión y sin dependencias externas.
+Los ajustes del lote se sitúan a la izquierda y la revisión a la derecha. **Generar láminas** prepara los ejercicios sin iniciar descargas. Los botones **Ejercicio / Solución** permiten revisar ambas versiones de cada lámina y las flechas recorren el lote. El resumen muestra los elementos de la lámina actual y el total de páginas al incluir soluciones. Los cambios en los rangos muestran un aviso para volver a generar.
+
+Después puedes elegir **ZIP SVG**, **ZIP PNG** (8 píxeles por milímetro) o **ZIP JSON** con los proyectos editables. Cada archivo ZIP contiene únicamente los archivos del formato elegido, con la misma numeración y las mismas escenas. Puedes descargar varios formatos del mismo lote. **Imprimir / PDF** imprime una lámina por página, sin hojas vacías intermedias, en A4 o A3 horizontal. Tanto la generación como la preparación de un ZIP se pueden cancelar; cancelar una exportación conserva las láminas. Funciona sin conexión y sin dependencias externas.
+
+### Imprimir soluciones
+
+**Imprimir soluciones**, junto a **Imprimir / PDF** en la lámina individual y en el lote, imprime cada ejercicio seguido de su solución: ejercicio 1, solución 1, ejercicio 2, solución 2… La impresión individual genera dos páginas. En el lote, el botón **Cancelar** permite detener la preparación de soluciones conservando los ejercicios.
+
+La solución mantiene exactamente el formato, las vistas, la escala, el encuadre y los extremos del ejercicio, incluidas las rectas prolongadas. Recupera todos los trazos y calcula la visibilidad contra los planos y las caras de los sólidos: los tramos ocultos son discontinuos. Los cortes entre planos se resaltan en rojo, recortados a sus parches finitos; los contornos cóncavos pueden producir varios tramos. Las rectas marcan sus puntos de intersección reales con planos, sólidos y otras rectas, rotulados P1, P2… con las primas de cada vista. Los puntos ocultos se indican con un círculo vacío. Una sección de un sólido por un plano también resalta su contorno de corte.
+
+No se inventa un eje para planos paralelos o coincidentes, ni un punto único para rectas contenidas en un plano. Las intersecciones se limitan a la geometría finita dibujada; las curvas mantienen la discretización del editor. No se calculan curvas de intersección entre dos sólidos. SVG, PNG y JSON siguen exportando los ejercicios del lote; las soluciones se revisan e imprimen desde sus controles.
+
+Las pruebas de soluciones cubren visibilidad por profundidad, cortes finitos y cóncavos, secciones, rectas alabeadas y conservación del encuadre y de los extremos. Verificado en Chrome: lotes de tres láminas producen tres páginas, o seis al incluir soluciones, en A4 y A3; la impresión individual produce una o dos páginas. En todos los PDF se comprobó que cada página contiene dibujo y que las soluciones alternan con sus ejercicios.
 
 
 ### Cruces y conexión

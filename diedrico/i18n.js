@@ -113,6 +113,22 @@
   "Escribe 3 para solo triángulos, o 3, 4 para triángulos y cuadriláteros. Admite de 3 a 64; vacío conserva los contornos de la escena.": "Escriu 3 per a només triangles, o 3, 4 per a triangles i quadrilàters. Admet de 3 a 64; buit conserva els contorns de l’escena.",
   "Indica números de aristas entre 3 y 64 separados por comas.": "Indica nombres d’arestes entre 3 i 64 separats per comes."
 });
+  Object.assign(CA,{
+    'Imprimir soluciones':'Imprimeix solucions','Imprime cada lámina seguida de su solución.':'Imprimeix cada làmina seguida de la seva solució.',
+    'Solución':'Solució','Ejercicio':'Exercici','Cortes e intersecciones':'Talls i interseccions','Tramos ocultos':'Trams ocults',
+    'Configura el lote y revisa cada ejercicio con su solución.':'Configura el lot i revisa cada exercici amb la seva solució.',
+    'Configuración del lote':'Configuració del lot','De 1 a 100 ejercicios diferentes.':'D’1 a 100 exercicis diferents.',
+    'Usa 0–0 para excluir un tipo.':'Fes servir 0–0 per excloure un tipus.','elementos por lámina':'elements per làmina',
+    'Condiciones geométricas':'Condicions geomètriques','Formato y vistas':'Format i vistes','Cómo se generan':'Com es generen',
+    'Generar láminas':'Genera làmines','Revisión del lote':'Revisió del lot','Vista previa':'Previsualització','Tipo de vista previa':'Tipus de previsualització',
+    'Tu próximo lote empieza aquí':'El teu proper lot comença aquí',
+    'Elige las cantidades y genera las láminas para revisarlas antes de imprimir.':'Tria les quantitats i genera les làmines per revisar-les abans d’imprimir.',
+    'Ajustes modificados. Genera de nuevo para aplicarlos.':'Ajustos modificats. Torna a generar per aplicar-los.',
+    'Cada solución incluye trazos completos, ocultas y cortes.':'Cada solució inclou traços complets, ocultes i talls.',
+    'páginas con soluciones':'pàgines amb solucions','Descargar lote':'Descarrega el lot','Preparando soluciones…':'Preparant solucions…',
+    'Impresión cancelada. Las láminas siguen disponibles.':'Impressió cancel·lada. Les làmines continuen disponibles.',
+    'Cada ejercicio va seguido de su solución.':'Cada exercici va seguit de la seva solució.'
+  });
   function translate(text,language='ca'){
     if(language!=='ca')return text;const raw=String(text),s=raw.trim(),before=raw.slice(0,raw.indexOf(s)),after=raw.slice(raw.indexOf(s)+s.length);if(!s)return raw;
     let out=CA[s];if(out===undefined){if(s.endsWith(' añadido'))out=s.slice(0,-8)+' afegit';else if(s.endsWith(' · bloqueado'))out=translate(s.slice(0,-12),language)+' · bloquejat';else if(s.startsWith('Verdadera magnitud de '))out='Veritable magnitud de '+s.slice('Verdadera magnitud de '.length);else if(s.startsWith('Longitud real de '))out='Longitud real de '+s.slice(17);else if(s.startsWith('Ver ')&&s.endsWith(' de canto'))out='Mostra '+s.slice(4,-9)+' de cantell';else if(s.startsWith('Ver ')&&s.endsWith(' de punta'))out='Mostra '+s.slice(4,-9)+' de punta';else if(s.startsWith('De canto · '))out='De cantell · '+s.slice(11);else if(s.startsWith('Posición '))out='Posició '+s.slice(9);else if(s.startsWith('Rotación '))out='Rotació '+s.slice(9);else if(s.startsWith('Dimensión '))out='Dimensió '+s.slice(10);else for(const[a,b]of PREFIXES)if(s.startsWith(a)){out=b+(a.startsWith('No se pudo')?translate(s.slice(a.length),language):s.slice(a.length));break;}}

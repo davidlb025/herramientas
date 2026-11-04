@@ -44,7 +44,7 @@
       for(const s of source.fragments)for(const [lo,hi]of allowed){const r=s.range||[0,1],from=Math.max(lo,r[0]),to=Math.min(hi,r[1]);if(to-from>1e-8)segments.push({...s,a:G.lerp(a,b,from),b:G.lerp(a,b,to),range:[from,to]});}
     }
     // A punta projection can collapse both endpoints to the same paper point.
-    const triangles=scene.meshes.filter(m=>!G.planar(m.entity)).flatMap(m=>G.faceTriangles({...m,vertices:m.p}));
+    const triangles=scene.triangles||G.occlusionTriangles(scene.meshes,!!options.solution);
     for(const m of scene.meshes)if(eligible(m.entity))for(const [i,j]of m.edges){const a=m.p[i],b=m.p[j];if(Math.hypot(b[0]-a[0],b[1]-a[1])>1e-8)continue;for(const p of [a,b])if(planes.some(mask=>mask.id!==m.entity.id&&insidePolygon(p,mask.poly))){const hidden=triangles.some(tri=>{const depth=G.depthAt(p,...tri);return depth!==null&&depth>p[2]+1e-5;});if(options.hidden!==false||!hidden)markPoint(m.entity,p,hidden);}}
     return{segments,points};
   }
@@ -59,7 +59,7 @@
   }
   function drawVertexLabels(scene,transform,options){
     const G=root.Geo,letters=options.vertexLetters||vertexLetters(scene.meshes.map(m=>m.entity),options),suffix={top:'',front:"'",right:"''",left:"'''",back:"''''",bottom:"'''''"}[options.viewKey]||'',groups=new Map(),bb=options.labelBounds;
-    const triangles=scene.meshes.filter(m=>!G.planar(m.entity)).flatMap(m=>G.faceTriangles({...m,vertices:m.p}));
+    const triangles=scene.triangles||G.occlusionTriangles(scene.meshes,!!options.solution);
     for(const m of scene.meshes)m.p.forEach((p,i)=>{
       const vertex=vertexKey(m.vertices[i]),label=letters.get(m.entity.id+'|'+vertex)??letters.get(vertex);if(label===undefined)return;
       const hidden=triangles.some(tri=>{const depth=G.depthAt(p,...tri);return depth!==null&&depth>p[2]+1e-5;});if(hidden&&options.hidden===false)return;
@@ -79,7 +79,7 @@
   }
   function drawing(scene,transform,options={}){
     const {hidden=true,colors=false,labels=false,stroke=.28}=options,paths=new Map();let out='';
-    const origin=transform([0,0,0]),unit=transform([1,0,0]),scale=Math.hypot(unit[0]-origin[0],unit[1]-origin[1]),geometry=options.partialLines||options.partialPlanes?partialGeometry(scene,options,scale):scene,segments=geometry.segments;
+    const origin=transform([0,0,0]),unit=transform([1,0,0]),scale=Math.hypot(unit[0]-origin[0],unit[1]-origin[1]),geometry=!options.solution&&(options.partialLines||options.partialPlanes)?partialGeometry(scene,options,scale):scene,segments=geometry.segments;
     for(const s of segments){if(s.hidden&&!hidden)continue;const color=colors?s.entity.color:(s.hidden?'#7b817b':'#263e33'),key=s.entity.id+(s.hidden?'h':'v'),a=transform(s.a),b=transform(s.b);let p=paths.get(key);if(!p){p={id:s.entity.id,color,hidden:s.hidden,d:''};paths.set(key,p);}p.d+=`M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}`;}
     // Hidden strokes first, so coincident visible edges remain continuous.
     for(const p of [...paths.values()].sort((a,b)=>Number(b.hidden)-Number(a.hidden)))out+=`<path data-entity="${esc(p.id)}" d="${p.d}" fill="none" stroke="${p.color}" stroke-width="${p.hidden?stroke*.65:stroke}"${p.hidden?' stroke-dasharray="1.5 1"':''} stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -111,7 +111,7 @@
     const placements={right:[0,1],front:[1,1],left:[2,1],back:[3,1],top:[1,2],bottom:[1,0]},views=[...new Set(options.views??['front','top'])].filter(v=>v in placements);
     const inputEntities=doc.entities.filter(e=>e.visible&&(!onlySelected||e.id===selected)),paper=format==='a3'?[420,297]:[297,210],lineMargin=options._lineMargin??8;
     if(!views.length)return{error:t('Selecciona al menos una vista.')};if(!inputEntities.length)return{error:t('No hay elementos visibles para esta lámina.')};
-    let entities;try{entities=G.fitInfiniteLines(inputEntities,views,lineMargin);}catch(error){return{error:t(error.message)};}
+    let entities;try{entities=options._prepared?inputEntities:G.fitInfiniteLines(inputEntities,views,lineMargin);}catch(error){return{error:t(error.message)};}
     const scenes={},bounds={},cols={},rows={};
     const title=String(options.footerTitle??doc.name).replace(/\s+/g,' ').trim().slice(0,100),note=String(options.footerNote??defaultFooterNote()).replace(/\s+/g,' ').trim().slice(0,180),footerWidth=paper[0]-20-(footerDetails?76:0),titleLines=wrapText(title,footerWidth,4.2),noteLines=wrapText(note,footerWidth,2.6),lastBaseline=noteLines.length?6+titleLines.length*5.3+(noteLines.length-1)*3.8:titleLines.length?6+(titleLines.length-1)*5.3:0,footerY=paper[1]-10-Math.max(14,lastBaseline+1);
     for(const key of views){bounds[key]=G.bounds(entities,G.CAMERAS[key]);const[c,r]=placements[key];cols[c]=Math.max(cols[c]||0,bounds[key].width);rows[r]=Math.max(rows[r]||0,bounds[key].height);}
@@ -122,8 +122,9 @@
     const auto=Math.min((W-nc*padX-gap*(nc-1))/sumX,(H-nr*padY-gap*(nr-1))/sumY,5),k=scale==='auto'?auto:Number(scale);
     if(!Number.isFinite(k)||k<=0)return{error:t('Elige una escala válida.')};
     const requestedGap=Number(options.partialGap??4),overhang=8+(options.partialLines?(Number.isFinite(requestedGap)?Math.max(0,Math.min(20,requestedGap)):4):0);
-    if(entities.some(e=>e.infiniteLine)&&Math.abs(lineMargin*k-overhang)>.02){if((options._linePass||0)>=64)return{error:t('No caben extremos correspondientes con 8 mm de margen. Reduce la separación en cruces o elige menos vistas.')};return create(doc,{...options,_lineMargin:overhang/k,_linePass:(options._linePass||0)+1});}
-    for(const key of views)scenes[key]=G.projectedScene(entities,G.CAMERAS[key]);
+    if(!options._prepared&&entities.some(e=>e.infiniteLine)&&Math.abs(lineMargin*k-overhang)>.02){if((options._linePass||0)>=64)return{error:t('No caben extremos correspondientes con 8 mm de margen. Reduce la separación en cruces o elige menos vistas.')};return create(doc,{...options,_lineMargin:overhang/k,_linePass:(options._linePass||0)+1});}
+    for(const key of views)scenes[key]=G.projectedScene(entities,G.CAMERAS[key],{occludePlanes:!!options.solution});
+    const cuts=options.solution?root.Solution.cuts(entities):null;
     const totalW=sumX*k+nc*padX+gap*(nc-1),totalH=sumY*k+nr*padY+gap*(nr-1),fits=totalW<=W+.01&&totalH<=H+.01&&k>0;
     const cw=Object.fromEntries(Object.entries(cols).map(([c,w])=>[c,w*k+padX])),rh=Object.fromEntries(Object.entries(rows).map(([r,h])=>[r,h*k+padY]));
     let x=10+(W-totalW)/2,y=bodyTop+(H-totalH)/2;const xs={},ys={};for(let c=cmin;c<=cmax;c++){xs[c]=x;x+=cw[c]+gap;}for(let r=rmin;r<=rmax;r++){ys[r]=y;y+=rh[r]+gap;}
@@ -133,15 +134,21 @@
     for(const key of views){const c=cells[key],clipTop=c.y+(showViewTitles?7:1);defs+=`<clipPath id="clip-${key}"><rect x="${n(c.x+1)}" y="${n(clipTop)}" width="${n(c.w-2)}" height="${n(c.y+c.h-1-clipTop)}"/></clipPath>`;
       content+=`<g data-view="${key}">${showViewFrames?`<rect data-purpose="view-frame" x="${n(c.x)}" y="${n(c.y)}" width="${n(c.w)}" height="${n(c.h)}" fill="none" stroke="#dfe5df" stroke-width=".16"/>`:''}${showViewTitles?`<rect x="${n(c.x+.2)}" y="${n(c.y+.2)}" width="${n(c.w-.4)}" height="6.5" fill="#fff"/><text data-purpose="view-title" x="${n(c.x+3)}" y="${n(c.y+4.5)}" font-size="2.8" fill="#526657">${t(G.VIEW_NAMES[key])}</text>`:''}<g clip-path="url(#clip-${key})">`;
       if(grid){const step=doc.grid*k;if(step>=1){let d='';const zero=trans(key)([0,0]);for(let gx=c.x+((zero[0]-c.x)%step+step)%step;gx<c.x+c.w;gx+=step)d+=`M${n(gx)} ${n(clipTop)}V${n(c.y+c.h)}`;for(let gy=clipTop+((zero[1]-clipTop)%step+step)%step;gy<c.y+c.h;gy+=step)d+=`M${n(c.x)} ${n(gy)}H${n(c.x+c.w)}`;content+=`<path d="${d}" stroke="#e8ece7" stroke-width=".12" fill="none"/>`;}}
-      content+=drawing(scenes[key],trans(key),{...options,viewKey:key,vertexLetters:letters,labelBounds:{...c,labelTop:showViewTitles?11:3}})+'</g></g>';
+      const drawOptions={...options,viewKey:key,vertexLetters:letters,labelBounds:{...c,labelTop:showViewTitles?11:3}};
+      content+=drawing(scenes[key],trans(key),drawOptions);
+      if(cuts)content+=root.Solution.drawing(cuts,scenes[key],G.CAMERAS[key],trans(key),drawOptions);
+      content+='</g></g>';
     }
     const guides=projectors?correspondenceGuides(entities,views,trans):{segments:[],mitres:[]};
     if(projectors){const path=segments=>segments.map(s=>`M${n(s.a[0])} ${n(s.a[1])}L${n(s.b[0])} ${n(s.b[1])}`).join('');defs+=`<clipPath id="clip-correspondences"><rect x="10" y="${bodyTop}" width="${W}" height="${n(H)}"/></clipPath>`;content=`<g data-purpose="correspondences" clip-path="url(#clip-correspondences)"><path data-kind="projectors" d="${path(guides.segments)}" fill="none" stroke="#7b9382" stroke-width=".13" stroke-dasharray="1.2 1"/><path data-kind="mitres" d="${path(guides.mitres)}" fill="none" stroke="#668270" stroke-width=".16"/></g>`+content;}
     const label=scale==='auto'?`${t('Ajustada')} · ${fmt(k)}:1`:(k>=1?`${fmt(k)}:1`:`1:${fmt(1/k)}`);
     let footer='';if(showFooter){footer=`<g data-purpose="footer"><path d="M10 ${n(footerY)}H${paper[0]-10}" stroke="#647b69" stroke-width=".3"/>`;titleLines.forEach((line,i)=>footer+=`<text x="10" y="${n(footerY+6+i*5.3)}" font-size="4.2" font-weight="600" fill="#203d35">${esc(line)}</text>`);noteLines.forEach((line,i)=>footer+=`<text x="10" y="${n(footerY+6+titleLines.length*5.3+i*3.8)}" font-size="2.6" fill="#526657">${esc(line)}</text>`);if(footerDetails)footer+=`<text x="${paper[0]-10}" y="${n(footerY+6)}" text-anchor="end" font-size="3" fill="#203d35">${t('Escala')} ${label}</text><text x="${paper[0]-10}" y="${n(footerY+12)}" text-anchor="end" font-size="2.5" fill="#526657">${format.toUpperCase()} ${t('horizontal')} · ${entities.length} ${t(entities.length===1?'elemento':'elementos')}</text>`;footer+='</g>';}
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${paper[0]}mm" height="${paper[1]}mm" viewBox="0 0 ${paper[0]} ${paper[1]}" role="img" aria-label="${t('Lámina de proyecciones ortogonales')}"><title>${esc(doc.name)} · ${t('Proyecciones ortogonales')}</title><desc>${t('Sistema europeo')}, ${t('Primer diedro')}. ${t('Medidas en milímetros.')} ${views.map(v=>t(G.VIEW_NAMES[v])).join(', ')}. ${t('Curvas discretizadas.')}</desc><defs>${defs}</defs><rect width="${paper[0]}" height="${paper[1]}" fill="#fff"/><g font-family="Segoe UI,Arial,sans-serif">${content}${footer}</g></svg>`;
+    const solutionNote=cuts?`<g data-purpose="solution-key" font-size="2.5"><text x="10" y="6.5" font-weight="600" fill="#a43d32">${t('Solución')}</text><path d="M10 ${paper[1]-5}h8" stroke="#a43d32" stroke-width=".5"/><circle cx="24" cy="${paper[1]-5}" r=".8" fill="#a43d32"/><text x="28" y="${paper[1]-4.2}" fill="#526657">${t('Cortes e intersecciones')}</text><path d="M90 ${paper[1]-5}h8" stroke="#7b817b" stroke-width=".25" stroke-dasharray="1.5 1"/><text x="101" y="${paper[1]-4.2}" fill="#526657">${t('Tramos ocultos')}</text></g>`:'';
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg"${cuts?' data-sheet-kind="solution"':''} width="${paper[0]}mm" height="${paper[1]}mm" viewBox="0 0 ${paper[0]} ${paper[1]}" role="img" aria-label="${t(cuts?'Solución':'Lámina de proyecciones ortogonales')}"><title>${esc(doc.name)} · ${t(cuts?'Solución':'Proyecciones ortogonales')}</title><desc>${t('Sistema europeo')}, ${t('Primer diedro')}. ${t('Medidas en milímetros.')} ${views.map(v=>t(G.VIEW_NAMES[v])).join(', ')}. ${t('Curvas discretizadas.')}</desc><defs>${defs}</defs><rect width="${paper[0]}" height="${paper[1]}" fill="#fff"/><g font-family="Segoe UI,Arial,sans-serif">${content}${footer}${solutionNote}</g></svg>`;
     const prepared=new Map(entities.map(e=>[e.id,e])),document={...doc,entities:doc.entities.map(e=>prepared.get(e.id)||e)};
-    return{svg,paper,scale:k,fits,document,layout:{cells,body:{x:10,y:bodyTop,w:W,h:H}},guides,warning:fits?'':t('La geometría no cabe a esta escala. Elige «Ajustar al papel» o una escala menor.')};
+    return{svg,paper,scale:k,fits,document,options:{...options},cuts,layout:{cells,body:{x:10,y:bodyTop,w:W,h:H}},guides,warning:fits?'':t('La geometría no cabe a esta escala. Elige «Ajustar al papel» o una escala menor.')};
   }
-  root.Sheet={create,drawing,esc,defaultFooterNote,correspondenceGuides,partialSegments,partialGeometry};
+  function createSolution(sheet){return create(sheet.document,{...sheet.options,hidden:true,solution:true,_prepared:true});}
+  function printSequence(sheets,withSolutions=false){return sheets.flatMap(sheet=>withSolutions?[sheet.svg,createSolution(sheet).svg]:[sheet.svg]);}
+  root.Sheet={create,createSolution,printSequence,drawing,esc,defaultFooterNote,correspondenceGuides,partialSegments,partialGeometry};
 })(globalThis);

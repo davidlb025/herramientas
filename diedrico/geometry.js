@@ -117,9 +117,27 @@
     });
   }
   function crossingT(a,b,c,d) {const ab=sub(b,a),cd=sub(d,c),den=cross2(ab,cd);if(Math.abs(den)<EPS)return null;const t=cross2(sub(c,a),cd)/den,u=cross2(sub(c,a),ab)/den;return t>EPS&&t<1-EPS&&u>=-EPS&&u<=1+EPS?t:null;}
-  function projectedScene(entities,b,{occlude=true}={}) {
-    const triangles=[],segments=[],points=[],pmeshes=projectedMeshes(entities,b);
-    for(const m of pmeshes)if(!planar(m.entity))for(const triangle of faceTriangles(m))triangles.push(triangle.map(p=>project(p,b)));
+  function occlusionTriangles(meshes,includePlanes=false){
+    return meshes.filter(m=>includePlanes||!planar(m.entity)).flatMap(m=>faceTriangles({...m,vertices:m.p,faces:planar(m.entity)?[m.p.map((_,i)=>i)]:m.faces}));
+  }
+  function segmentVisibility(a,b,triangles){
+    const ts=[0,1],segments=[];
+    for(const tri of triangles){
+      for(let k=0;k<3;k++){const t=crossingT(a,b,tri[k],tri[(k+1)%3]);if(t!==null)ts.push(t);}
+      // A line can change side inside a face without crossing its projected outline.
+      const [p,q,r]=tri,den=(q[1]-r[1])*(p[0]-r[0])+(r[0]-q[0])*(p[1]-r[1]);
+      if(Math.abs(den)>EPS){const dep=x=>{const u=((q[1]-r[1])*(x[0]-r[0])+(r[0]-q[0])*(x[1]-r[1]))/den,v=((r[1]-p[1])*(x[0]-r[0])+(p[0]-r[0])*(x[1]-r[1]))/den;return u*p[2]+v*q[2]+(1-u-v)*r[2]-x[2];};const da=dep(a),db=dep(b);if(da*db<0){const t=da/(da-db);if(t>EPS&&t<1-EPS)ts.push(t);}}
+    }
+    ts.sort((x,y)=>x-y);let run=null;
+    for(let k=0;k<ts.length-1;k++){
+      if(ts[k+1]-ts[k]<EPS)continue;
+      const mid=lerp(a,b,(ts[k]+ts[k+1])/2),hidden=triangles.some(t=>{const z=depthAt(mid,...t);return z!==null&&z>mid[2]+1e-5;}),end=lerp(a,b,ts[k+1]);
+      if(run&&run.hidden===hidden){run.b=end;run.range[1]=ts[k+1];}else{run={a:lerp(a,b,ts[k]),b:end,hidden,range:[ts[k],ts[k+1]]};segments.push(run);}
+    }
+    return segments;
+  }
+  function projectedScene(entities,b,{occlude=true,occludePlanes=false}={}) {
+    const segments=[],points=[],pmeshes=projectedMeshes(entities,b),triangles=occlusionTriangles(pmeshes,occludePlanes);
     for(const m of pmeshes) {
       const ee=[...m.edges];
       // Curved solids contribute their silhouette generators, not mesh seams.
@@ -127,17 +145,13 @@
         const sideNormals=m.faces.slice(m.entity.type==='cone'?1:2).map(f=>{const vs=f.map(i=>m.vertices[i]);return dot(cross(sub(vs[1],vs[0]),sub(vs[2],vs[0])),b.d);});
         const n=sideNormals.length;for(let i=0;i<n;i++){const prev=sideNormals[(i+n-1)%n],now=sideNormals[i];if(prev*now<=0&&Math.abs(prev-now)>EPS)ee.push([i,m.entity.type==='cone'?n:i+n]);}
       }
-      if(m.entity.type==='point')points.push({p:m.p[0],entity:m.entity});
+      if(m.entity.type==='point'||occludePlanes&&m.entity.type==='line'&&Math.hypot(...sub(m.p[0],m.p[1]).slice(0,2))<EPS){const p=m.p.reduce((a,b)=>a[2]>b[2]?a:b);points.push({p,entity:m.entity,hidden:occlude&&triangles.some(t=>{const z=depthAt(p,...t);return z!==null&&z>p[2]+1e-5;})});}
       for(const [i,j] of ee){const a=m.p[i],c=m.p[j];if(Math.hypot(c[0]-a[0],c[1]-a[1])<EPS)continue;
         if(!occlude){segments.push({a,b:c,hidden:false,entity:m.entity,edge:[i,j],range:[0,1]});continue;}
-        const ts=[0,1];for(const tri of triangles){for(let k=0;k<3;k++){const t=crossingT(a,c,tri[k],tri[(k+1)%3]);if(t!==null)ts.push(t);} // depth-order crossings inside a face
-          const [p,q,r]=tri,den=(q[1]-r[1])*(p[0]-r[0])+(r[0]-q[0])*(p[1]-r[1]);
-          if(Math.abs(den)>EPS){const dep=x=>{const u=((q[1]-r[1])*(x[0]-r[0])+(r[0]-q[0])*(x[1]-r[1]))/den,v=((r[1]-p[1])*(x[0]-r[0])+(p[0]-r[0])*(x[1]-r[1]))/den;return u*p[2]+v*q[2]+(1-u-v)*r[2]-x[2];};const da=dep(a),db=dep(c);if(da*db<0){const t=da/(da-db);if(t>EPS&&t<1-EPS)ts.push(t);}}
-        }
-        ts.sort((x,y)=>x-y);let run=null;for(let k=0;k<ts.length-1;k++){if(ts[k+1]-ts[k]<EPS)continue;const mid=lerp(a,c,(ts[k]+ts[k+1])/2),hidden=triangles.some(t=>{const z=depthAt(mid,...t);return z!==null&&z>mid[2]+1e-5;});const end=lerp(a,c,ts[k+1]);if(run&&run.hidden===hidden){run.b=end;run.range[1]=ts[k+1];}else{run={a:lerp(a,c,ts[k]),b:end,hidden,entity:m.entity,edge:[i,j],range:[ts[k],ts[k+1]]};segments.push(run);}}
+        segments.push(...segmentVisibility(a,c,triangles).map(s=>({...s,entity:m.entity,edge:[i,j]})));
       }
     }
-    return{meshes:pmeshes,segments,points};
+    return{meshes:pmeshes,segments,points,triangles};
   }
   function linePlane(a,b,plane,segment=true) {const f=planeFrame(plane),v=sub(b,a),den=dot(f.normal,v);if(Math.abs(den)<EPS)return null;const t=dot(f.normal,sub(f.origin,a))/den;if(segment&&(t<-EPS||t>1+EPS))return null;return add(a,mul(v,t));}
   function planeIntersection(a,b) {const fa=planeFrame(a),fb=planeFrame(b),direction=cross(fa.normal,fb.normal),dd=dot(direction,direction);if(dd<EPS)return null;const da=dot(fa.normal,a.position),db=dot(fb.normal,b.position);const origin=mul(add(mul(cross(fb.normal,direction),da),mul(cross(direction,fa.normal),db)),1/dd);return{origin,direction:unit(direction)};}
@@ -224,6 +238,6 @@
     return{format:'diedrico-web',version:1,name:String(input.name||'Sin título').slice(0,100),entities,grid:[1,2,5,10,20,50].includes(input.grid)?input.grid:10,...(workAxis?{workAxis}:{}),...(pointLabeling?{pointLabeling}:{})};
   }
   const api={EPS,rad,add,sub,mul,dot,cross,length,unit,lerp,contrast,textColor,rotate,inverseRotate,world,mesh,basis,CAMERAS,VIEW_NAMES,project,bounds,planar,planeFrame,elementCamera,depthAt,projectedScene,linePlane,planeIntersection,planeFromPoints,lineFromPoints,eulerFromFrame,axisRotate,rotateEntity,alignVector,alignedToAxis,axisAngleForProjection,orientForProjection,validate};
-  Object.assign(api,{isSolid,ALPHABETS,planeAlphabet,faceTriangles,regularOutline,resizeLine,planeOutline,validateOutline,withPlaneOutline,editPlane,planeScreenDelta,projectedMeshes,fitInfiniteLines});
+  Object.assign(api,{isSolid,ALPHABETS,planeAlphabet,faceTriangles,regularOutline,resizeLine,planeOutline,validateOutline,withPlaneOutline,editPlane,planeScreenDelta,projectedMeshes,fitInfiniteLines,occlusionTriangles,segmentVisibility});
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Geo=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

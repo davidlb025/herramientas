@@ -88,3 +88,12 @@ La exportación permite personalizar u ocultar el pie de página y muestra corre
 La presentación de lámina permite ocultar títulos y usar el modo parcial de rectas y planos: se eliminan interiores proyectados de otros planos, se amplían los huecos de los cruces y se mantienen puntos en los extremos interiores. La separación se regula en milímetros de papel.
 
 La galería de Diédrico 3D incluye cinco ejercicios sin sólidos: Triángulo, plano y recta (geometría aportada por el usuario), Recta secante a un plano, Bisagra de planos, Paralelos y transversal y Tres planos concurrentes. Los nombres y descripciones están disponibles en español y catalán.
+
+
+## Axonometría · Taller de piezas
+
+`axonometria/index.html`: editor local en castellano y catalán para crear piezas con cubos, prismas rectangulares y rampas. Construcción por clic, medidas y coordenadas editables, giro, alzado, planta, perfiles y proyecciones axonométricas. Incluye despiece, historial, guardado JSON y exportación SVG.
+
+El generador permite elegir bloques y rampas, tamaño máximo, conexión por superficies y apoyos. La condición de líneas ocultas se comprueba en alzado y planta y puede excluirlas en ambas vistas. Los voladizos permiten ocultas en planta, manteniendo apoyo y conexión. No depende de incluir rampas.
+
+Las láminas permiten solo vistas a la izquierda, axonometría con ejes o cambio de plano con una flecha amarilla orientable por vista y elección de proyección hacia la izquierda o la derecha; las figuras se colocan en el lado opuesto. El cambio de plano incluye la nueva proyección resuelta con aristas ocultas discontinuas. Vistas, nombres de las vistas, encabezado y pie son configurables. El generador múltiple prepara hasta 100 láminas, con PDF y ZIP SVG/JSON; puede intercalar cada solución después de su lámina. Sin instalación, sin conexión y sin bibliotecas externas. Consulta `axonometria/README.md`.
