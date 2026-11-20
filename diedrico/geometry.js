@@ -10,7 +10,7 @@
   const unit = a => {const n=length(a); if(n<EPS) throw Error('La dirección no puede ser nula.');return mul(a,1/n);};
   const lerp = (a,b,t) => add(a,mul(sub(b,a),t));
   function contrast(a,b){const lum=c=>{const s=c.replace('#','');const hex=s.length===3?s.split('').map(x=>x+x).join(''):s;const v=hex.match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4));return v[0]*.2126+v[1]*.7152+v[2]*.0722;};const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
-  function textColor(color,background='#edf1ea'){let c=color;for(let i=0;i<35&&contrast(c,background)<4.5;i++){c='#'+c.slice(1).match(/../g).map(v=>Math.floor(parseInt(v,16)*.86).toString(16).padStart(2,'0')).join('');}return c;}
+  function textColor(color,background='#f3faff'){let c=color;for(let i=0;i<35&&contrast(c,background)<4.5;i++){c='#'+c.slice(1).match(/../g).map(v=>Math.floor(parseInt(v,16)*.86).toString(16).padStart(2,'0')).join('');}return c;}
   function rotate(p,r) {
     const [x,y,z]=r.map(v=>v*rad), [sx,cx,sy,cy,sz,cz]=[Math.sin(x),Math.cos(x),Math.sin(y),Math.cos(y),Math.sin(z),Math.cos(z)];
     let [a,b,c]=p; [b,c]=[b*cx-c*sx,b*sx+c*cx];[a,c]=[a*cy+c*sy,-a*sy+c*cy];return [a*cz-b*sz,a*sz+b*cz,c];

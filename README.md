@@ -7,10 +7,8 @@ y las aplicaciones, cada una en su propia carpeta.
 
 ## Contenido
 
-
-
-- `index.html`: hub autocontenido, con CSS, JavaScript, catálogo, fuentes,
-  licencias, favicon y captura real de la aplicación incrustados.
+- `index.html`: catálogo, búsqueda, filtros e idiomas de la Caja de Herramientas.
+- `shared/`: paleta, tipografía, selector de temas y estilos del catálogo.
 - `estatica_maquinas/index.html`: nueva versión del Taller de Estática facilitada
   por David, con temas claro/oscuro y enlace de regreso al hub.
 - `pizarradt/index.html`: Pizarra DT, taller de dibujo técnico con construcciones
@@ -29,8 +27,10 @@ la imagen PNG facilitada por David, sin recomprimir. La portada de Pizarra DT
 muestra su ejemplo integrado «Estudio de construcciones». La portada de Voz en off
 muestra el editor listo para cargar un archivo, con su captura real incrustada. No son imágenes
 generadas ni representan resultados calculados por el hub.
-El hub no necesita fuentes, imágenes, scripts o estilos externos. La aplicación
-conserva las fuentes de Google Fonts que utiliza la versión facilitada.
+La Caja y las aplicaciones usan Space Grotesk y DM Sans desde `shared/`.
+El selector de día y noche comparte la preferencia del Portfolio cuando se
+sirven desde el mismo origen. Para abrir una herramienta sin servidor, conserva
+la estructura de carpetas para que su HTML pueda cargar `../shared/`.
 
 ## Añadir una herramienta
 
@@ -43,12 +43,15 @@ conserva las fuentes de Google Fonts que utiliza la versión facilitada.
    Las rutas de aplicaciones e imágenes deben ser relativas, sin `/` inicial.
 3. Usar la misma clave `category` para herramientas de la misma categoría y el
    mismo `categoryName`. El filtro por categorías aparece cuando hay más de una.
-4. Incluir una imagen real y su texto alternativo. Para mantener el hub en un
-   solo archivo se puede usar una imagen como URI `data:`; también se admite
+4. Incluir una imagen real y su texto alternativo. Se admite una URI `data:` o
    una ruta relativa a una imagen dentro de la carpeta de la aplicación.
    Las portadas están en los metadatos `id="statics-cover"` , `id="pizarra-cover"` y `id="voice-cover"`.
    Añadir también el enlace de respaldo de la nueva aplicación en `<noscript>`.
-5. Subir los cambios. No hay compilación ni dependencias que instalar.
+5. Incluir `../shared/theme.js` en la cabecera, `../shared/toolbox.css` tras el
+   CSS de la aplicación y un botón `class="toolbox-theme" data-toolbox-theme hidden`.
+   Usa las variables `--tb-*` para la interfaz y el evento `toolbox-theme-change`
+   para redibujar un lienzo si sus colores dependen del tema.
+6. Subir los cambios. No hay compilación ni dependencias que instalar.
 
 El buscador consulta nombre, descripción, categoría y etiquetas e ignora tildes.
 El hub acepta `?lang=es`, `?lang=ca` y `?lang=en`, conserva la preferencia del

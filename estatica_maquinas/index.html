@@ -1,36 +1,33 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="icon" type="image/svg+xml" href="../favicon.svg">
-</head><body>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080e28">
 <title>Taller de Estática</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../shared/theme.js"></script>
 <style>
-/* Concepto: mesa de dibujo técnico. Papel cuadriculado, tinta oscura, fuerzas en naranja, reacciones en verde azulado. Herramientas a la izquierda, propiedades a la derecha. */
-:root{
-  --bg:#ECEEE8; --panel:#F8F8F4; --panel2:#EEF0E9; --ink:#16202A; --muted:#5B6872; --line:#C9D0C8;
-  --accent:#0A6B66; --accent-ink:#FFFFFF; --accent-soft:#D6EBE8;
-  --cv-bg:#FCFCF9; --grid:#E6EAE3; --grid-major:#CFD6CD;
-  --load:#B4440A; --react:#0A7A72; --tension:#1D4ED8; --compress:#C81E1E; --sel:#E59A00; --dim:#4B5B68;
-  --node-fill:#FFFFFF; --support:#D6DCD4;
-  --ok:#14663C; --ok-bg:#DDF2E4; --warn:#8A5200; --warn-bg:#FFF1CF; --bad:#A8231B; --bad-bg:#FCE3DF;
-  --font-ui:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
-  --font-num:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+:root {
+  --bg: var(--tb-ground); --panel: var(--tb-surface); --panel2: var(--tb-raised);
+  --ink: var(--tb-ink); --muted: var(--tb-muted); --line: var(--tb-line);
+  --accent: var(--tb-accent); --accent-ink: var(--tb-on-accent);
+  --accent-soft: var(--tb-selection);
+  --cv-bg: var(--tb-surface); --grid: #202d50; --grid-major: #364870;
+  --load: #fb923c; --react: #5ce1c4; --tension: #83b2ff; --compress: #ff9393;
+  --sel: #facc15; --dim: #bac9e9; --node-fill: #101a38; --support: #425781;
+  --ok: var(--tb-success); --ok-bg: #12332e;
+  --warn: var(--tb-warning); --warn-bg: #3a2a0b;
+  --bad: var(--tb-danger); --bad-bg: #421f34;
+  --font-ui: var(--tb-font);
+  --font-num: ui-monospace, Menlo, Consolas, monospace;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0E151B; --panel:#151F27; --panel2:#1B2731; --ink:#E5ECF1; --muted:#97A5B0; --line:#2B3A46;
-  --accent:#3CC4B9; --accent-ink:#06201E; --accent-soft:#17383A;
-  --cv-bg:#111A21; --grid:#1A2630; --grid-major:#26343F;
-  --load:#FB923C; --react:#2DD4BF; --tension:#6AA6FF; --compress:#FF7B7B; --sel:#FACC15; --dim:#A9B8C4;
-  --node-fill:#111A21; --support:#2B3A46;
-  --ok:#6EE7A0; --ok-bg:#12301F; --warn:#FFD27A; --warn-bg:#3A2A0B; --bad:#FF9C93; --bad-bg:#401A17; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0E151B; --panel:#151F27; --panel2:#1B2731; --ink:#E5ECF1; --muted:#97A5B0; --line:#2B3A46;
-  --accent:#3CC4B9; --accent-ink:#06201E; --accent-soft:#17383A;
-  --cv-bg:#111A21; --grid:#1A2630; --grid-major:#26343F;
-  --load:#FB923C; --react:#2DD4BF; --tension:#6AA6FF; --compress:#FF7B7B; --sel:#FACC15; --dim:#A9B8C4;
-  --node-fill:#111A21; --support:#2B3A46;
-  --ok:#6EE7A0; --ok-bg:#12301F; --warn:#FFD27A; --warn-bg:#3A2A0B; --bad:#FF9C93; --bad-bg:#401A17; color-scheme:dark}
+:root[data-portfolio-theme="dia"] {
+  --grid: #deeaf1; --grid-major: #c2d6e2;
+  --load: #b4440a; --react: #0a7a72; --tension: #1d4ed8; --compress: #c81e1e;
+  --sel: #a96500; --dim: #4b5b68; --node-fill: #fff; --support: #bfd1db;
+  --ok-bg: #ddf2e4; --warn-bg: #fff1cf; --bad-bg: #fce3df;
+}
 
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -42,10 +39,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
 .top-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px}
 .prefs{display:flex;align-items:center;gap:8px;flex:none}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
-.seg button{border:0;background:none;padding:6px 9px;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
-.seg button:hover{background:var(--panel2)}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand svg{flex:none;color:var(--accent)}
 .brand h1{margin:0;font-size:21px;font-weight:700;letter-spacing:.01em;text-wrap:balance}
@@ -162,7 +155,26 @@ table.res td{overflow-wrap:anywhere;padding:4px;border-bottom:1px solid var(--li
   .hint{right:100px}
 }
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+.top-bar { padding-block-end: 10px; border-block-end: 1px solid var(--line); }
+.brand h1 { font-weight: 650; letter-spacing: -.025em; }
+.brand small { letter-spacing: 0; text-transform: none; }
+.btn, .tool, .f input, .f select, .f textarea { border-radius: var(--tb-radius); }
+.tools, .canvas-wrap, .side, .modal .box { border-radius: var(--tb-panel-radius); }
+.btn, .f input, .f select, .f textarea, .snapbar select { border-color: var(--tb-control); }
+.f input::placeholder, .f textarea::placeholder { color: var(--muted); opacity: 1; }
+.snapbar input, .f input[type="checkbox"] { accent-color: var(--accent); }
+.btn:hover { border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(.94); }
+.actions #hubBack { color: var(--accent); }
+@media (max-width: 460px) {
+  .top-bar { flex-wrap: wrap; }
+  .brand small { font-size: 11px; }
+  .prefs { margin-inline-start: auto; }
+}
 </style>
+<link rel="stylesheet" href="../shared/toolbox.css">
+</head>
+<body data-toolbox-app>
 
 <header class="top">
   <div class="top-bar">
@@ -172,10 +184,7 @@ table.res td{overflow-wrap:anywhere;padding:4px;border-bottom:1px solid var(--li
   </div>
   <div class="prefs">
     <select class="btn" id="lang" aria-label="Idioma" data-notr><option value="es">Castellano</option><option value="ca">Català</option><option value="en">English</option></select>
-    <div class="seg" role="group" aria-label="Tema">
-      <button type="button" id="thLight" title="Tema claro" aria-label="Tema claro" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="3.6"/><path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M4.5 15.5l1.4-1.4M14.1 5.9l1.4-1.4"/></svg></button>
-      <button type="button" id="thDark" title="Tema oscuro" aria-label="Tema oscuro" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16.5 12.3A7 7 0 017.7 3.5a7 7 0 108.8 8.8z"/></svg></button>
-    </div>
+    <button type="button" class="toolbox-theme" data-toolbox-theme data-notr hidden></button>
   </div>
   </div>
   <div class="actions">
@@ -850,7 +859,7 @@ function reactionName(n) { return E.reactionName(n); }
 var D2R = Math.PI / 180;
 var $ = function (id) { return document.getElementById(id); };
 var FONT_UI = '"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif';
-var FONT_NUM = '"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace';
+var FONT_NUM = 'ui-monospace, Menlo, Consolas, monospace';
 
 /* ============ Idiomas ============ */
 var LANG = 'es', LIDX = 1, LRE = null, LMAP = {}, LEXACT = {}, TCACHE = {};
@@ -2228,24 +2237,6 @@ function applyLang(l) {
   refreshAll(); if (R) renderFBD(); redraw();
 }
 $('lang').addEventListener('change', function () { applyLang($('lang').value); });
-function effTheme() {
-  var t = document.documentElement.getAttribute('data-theme');
-  if (t === 'dark' || t === 'light') return t;
-  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-function syncTheme() { var e = effTheme(); $('thLight').setAttribute('aria-pressed', e === 'light' ? 'true' : 'false'); $('thDark').setAttribute('aria-pressed', e === 'dark' ? 'true' : 'false'); }
-function setTheme(t) {
-  document.documentElement.setAttribute('data-theme', t);
-  try { localStorage.setItem('taller-theme', t); } catch (e) { }
-  syncTheme(); redraw(); if (R) renderFBD();
-}
-$('thLight').onclick = function () { setTheme('light'); };
-$('thDark').onclick = function () { setTheme('dark'); };
-function initTheme() {
-  var t = null; try { t = localStorage.getItem('taller-theme'); } catch (e) { }
-  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-  syncTheme();
-}
 function initLang() {
   var l = null;
   try { l = localStorage.getItem('taller-lang'); } catch (e) { }
@@ -2260,8 +2251,8 @@ function init() {
   if (loaded && loaded.nodes.length) M = loaded; else M = EXAMPLES.warren();
   hist = [JSON.stringify(M)]; hi = 0;
   new ResizeObserver(function () { resize(); }).observe(wrap);
-  resize(); fit(); refreshAll(); setTimeout(fit, 150); initTheme(); initLang();
-  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { syncTheme(); redraw(); if (R) renderFBD(); }); } catch (e) { }
+  resize(); fit(); refreshAll(); setTimeout(fit, 150); initLang();
+  document.addEventListener('toolbox-theme-change', function () { redraw(); if (R) renderFBD(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { redraw(); if (R) renderFBD(); });
   window.__taller = { get M() { return M; }, get R() { return R; }, calculate: calculate, E: E };
 }

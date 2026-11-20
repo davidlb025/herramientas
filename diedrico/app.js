@@ -83,7 +83,7 @@ function toScreen(p){const q=G.project(G.sub(p,view.target),view.basis);return[w
 function projectedScreen(q){const t=G.project(view.target,view.basis);return[width/2+(q[0]-t[0])*view.scale,height/2+(q[1]-t[1])*view.scale];}
 function strokeWorld(a,b,color,lineWidth=.65,dash=[]){const p=toScreen(a),q=toScreen(b);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);}
 function render(){
-  ctx.clearRect(0,0,width,height);ctx.fillStyle='#edf1ea';ctx.fillRect(0,0,width,height);
+  ctx.clearRect(0,0,width,height);
   const all=visible(),ps=all.flatMap(e=>G.mesh(e).vertices),extent=Math.min(2000,Math.max(80,...ps.flatMap(p=>[Math.abs(p[0]),Math.abs(p[1])]))+20),step=Math.max(doc.grid,Math.ceil(extent/32/doc.grid)*doc.grid),lim=Math.ceil(extent/step)*step;
   if(display.references){for(const [axis,color,label] of [[0,'#b45c5220','PP'],[1,'#4e976a18','PV'],[2,'#5d7fac12','PH']]){const corners=[[-lim,0,0],[lim,0,0],[lim,0,lim],[-lim,0,lim]].map(p=>axis===0?[0,p[0],p[2]]:axis===1?p:[p[0],p[2],0]);const pts=corners.map(toScreen);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p.slice(0,2)):ctx.moveTo(...p.slice(0,2)));ctx.closePath();ctx.fillStyle=color;ctx.fill();const q=pts[2];ctx.fillStyle='#52665d';ctx.font='11px Segoe UI';ctx.fillText(label,q[0]-18,q[1]+12);}}
   if(display.grid||display.spatial){for(let i=-lim;i<=lim+.01;i+=step){strokeWorld([i,-lim,0],[i,lim,0],Math.abs(i)<.01?'#b6c8b3':'#cdd9c8',Math.abs(i)<.01?.8:.55);strokeWorld([-lim,i,0],[lim,i,0],Math.abs(i)<.01?'#b6c8b3':'#cdd9c8',Math.abs(i)<.01?.8:.55);}

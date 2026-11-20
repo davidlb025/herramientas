@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#163f35">
+  <meta name="theme-color" content="#080e28">
   <meta name="description" content="Editor local de geometría descriptiva: planos, rectas y sólidos en 3D, verdadera magnitud y láminas de proyecciones ortogonales.">
   <title>Diédrico 3D · Taller espacial</title>
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <script src="../shared/theme.js"></script>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/toolbox.css">
   <script defer src="i18n.js"></script>
   <script defer src="geometry.js"></script>
   <script defer src="solution.js"></script>
@@ -20,11 +22,11 @@
   <script defer src="features.js"></script>
   <script defer src="geometry-editor.js"></script>
 </head>
-<body>
+<body data-toolbox-app>
 <a class="skip" href="#scene">Ir al espacio de dibujo</a>
 <div class="app">
   <header class="topbar">
-    <a id="hub-back" class="brand" href="../" title="Volver a la Caja de Herramientas"><span data-icon="cube"></span><span>Diédrico <b>3D</b></span></a>
+    <a id="hub-back" class="brand" href="../" title="Volver a la Caja de Herramientas" aria-label="Volver a la Caja de Herramientas"><svg class="brand-back" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h14"/></svg><span>Diédrico <b>3D</b></span></a>
     <span class="top-separator"></span>
     <label class="project-name"><span class="sr-only">Nombre del proyecto</span><input id="project-name" value="Triángulo, plano y recta" maxlength="100" autocomplete="off"></label>
     <label class="language-control"><span class="sr-only">Idioma</span><select id="language" aria-label="Idioma"><option value="es">ES</option><option value="ca">CA</option></select></label>
@@ -36,6 +38,7 @@
       <button id="sheet-btn" class="primary-light" aria-label="Lámina y exportar"><span data-icon="sheet"></span><span>Lámina y exportar</span></button>
       <button id="help-btn" class="icon-only" aria-label="Ayuda y atajos"><span data-icon="help"></span></button>
     </nav>
+    <button type="button" class="toolbox-theme" data-toolbox-theme hidden></button>
   </header>
   <div class="mobile-nav"><button id="toggle-elements" aria-expanded="false"><span data-icon="layers"></span>Elementos</button><button id="toggle-properties" aria-expanded="false"><span data-icon="sliders"></span>Propiedades</button></div>
   <main class="workspace">

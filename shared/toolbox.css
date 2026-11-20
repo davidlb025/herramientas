@@ -1,0 +1,117 @@
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("display.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("body.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --tb-ground: #080e28;
+  --tb-ink: #f5f7ff;
+  --tb-muted: #bac9e9;
+  --tb-accent: #bbceff;
+  --tb-on-accent: #101a38;
+  --tb-surface: #101a38;
+  --tb-raised: #172347;
+  --tb-control: #7b92bb;
+  --tb-line: #425781;
+  --tb-selection: #2b406f;
+  --tb-focus: #b9d9ff;
+  --tb-glow: #5e4ebc;
+  --tb-theme-icon: #ffda94;
+  --tb-danger: #ffb2b5;
+  --tb-success: #a3dfc5;
+  --tb-warning: #ffda94;
+  --tb-font: "DM Sans", "Segoe UI", sans-serif;
+  --tb-display: "Space Grotesk", var(--tb-font);
+  --tb-ease: cubic-bezier(.23, 1, .32, 1);
+  --tb-radius: 8px;
+  --tb-panel-radius: 12px;
+}
+
+:root[data-portfolio-theme="dia"] {
+  color-scheme: light;
+  --tb-ground: #d9edf5;
+  --tb-ink: #10263a;
+  --tb-muted: #294a61;
+  --tb-accent: #155776;
+  --tb-on-accent: #f3faff;
+  --tb-surface: #eff8fc;
+  --tb-raised: #e1f0f6;
+  --tb-control: #527c96;
+  --tb-line: #9ab9cb;
+  --tb-selection: #c8e2ee;
+  --tb-focus: #07536c;
+  --tb-glow: #5e9bb4;
+  --tb-theme-icon: #294667;
+  --tb-danger: #942b42;
+  --tb-success: #21604a;
+  --tb-warning: #784d00;
+}
+
+html {
+  scrollbar-color: var(--tb-control) var(--tb-ground);
+}
+
+::selection {
+  background: var(--tb-accent);
+  color: var(--tb-on-accent);
+}
+
+[data-toolbox-app] {
+  font-family: var(--tb-font);
+}
+
+[data-toolbox-app] :is(h1, h2, h3) {
+  font-family: var(--tb-display);
+}
+
+:root :is(a, button, input, select, summary, textarea, [tabindex]):focus-visible {
+  outline-color: var(--tb-focus);
+}
+
+button.toolbox-theme[hidden] {
+  display: none;
+}
+
+button.toolbox-theme:not([hidden]) {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 1px solid var(--tb-control);
+  border-radius: 11px;
+  background: var(--tb-surface);
+  color: var(--tb-theme-icon);
+  cursor: pointer;
+}
+
+button.toolbox-theme:not([hidden]):hover {
+  border-color: var(--tb-accent);
+  background: var(--tb-raised);
+}
+
+button.toolbox-theme:focus-visible {
+  outline: 2px solid var(--tb-focus);
+  outline-offset: 3px;
+}
+
+button.toolbox-theme svg {
+  inline-size: 19px;
+  block-size: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
