@@ -58,6 +58,7 @@
       <div class="catalog-heading"><div class="catalog-title"><h2 id="catalog-title" data-i18n="catalog">Dentro de la caja</h2><span id="tool-count" class="count"></span></div><form id="search-form" role="search" hidden><label class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only" data-i18n="search">Buscar herramientas</span><input id="search" type="search" placeholder="Buscar una herramienta…" autocomplete="off" data-i18n-placeholder="searchPlaceholder"></label></form></div>
       <div id="categories" class="categories" role="group" aria-label="Filtrar por categoría" data-i18n-aria="filter" hidden></div>
       <div id="tools" class="tools"></div>
+      <noscript><p><a href="reto_diedrico/">Abrir Reto diédrico</a></p></noscript>
       <p id="result-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
       <div id="no-results" class="empty" hidden><h3 data-i18n="noResults">No hay coincidencias.</h3><p data-i18n="tryAgain">Prueba con otro nombre o vuelve a ver todas las herramientas.</p><button id="clear-search" class="text-link"><span data-i18n="clear">Ver todas las herramientas</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
       <div id="empty-catalog" class="empty" hidden><h3 data-i18n="empty">Las herramientas están en camino.</h3><p data-i18n="emptyDescription">Aquí encontrarás las aplicaciones cuando estén disponibles.</p></div>
@@ -83,6 +84,16 @@ window.toolboxTools = [
     tags: { es: ['Dibujo técnico','Axonometría','Isométrica','Caballera','Cubos','Rampas','Vistas','Generador'], ca: ['Dibuix tècnic','Axonometria','Isomètrica','Cavallera','Cubs','Rampes','Vistes','Generador'], en: ['Technical drawing','Axonometry','Isometric','Cavalier','Cubes','Ramps','Views','Generator'] },
     categoryName: { es: 'Dibujo técnico', ca: 'Dibuix tècnic', en: 'Technical drawing' },
     imageAlt: { es: 'Editor de axonometría con una pieza escalonada, rampas y sus tres vistas ortogonales.', ca: 'Editor d’axonometria amb una peça esglaonada, rampes i les seves tres vistes ortogonals.', en: 'Axonometry editor showing a stepped solid, ramps and three orthographic views.' }
+  },
+  {
+    id: 'reto-diedrico', path: 'reto_diedrico/', category: 'drawing',
+    image: 'reto_diedrico/portada.png', imageWidth: 1280, imageHeight: 780,
+    name: { es: 'Reto diédrico', ca: 'Repte dièdric', en: 'Orthographic Challenge' },
+    summary: { es: 'Reconstruye en 3D una pieza a partir de sus vistas.', ca: 'Reconstrueix en 3D una peça a partir de les seves vistes.', en: 'Rebuild a 3D solid from its orthographic views.' },
+    description: { es: 'Juego de dibujo técnico con tres dificultades, alzado, planta y perfil opcional. Construye con cubos y compara tus proyecciones al verificar. Interfaz en español.', ca: 'Joc de dibuix tècnic amb tres dificultats, alçat, planta i perfil opcional. Construeix amb cubs i compara les projeccions en verificar. Interfície en castellà.', en: 'Technical drawing game with three difficulty levels, front and top views, and an optional side view. Build with cubes and check your projections when ready. Spanish interface.' },
+    tags: { es: ['Dibujo técnico', 'Diédrico', 'Juego', 'Alzado', 'Planta', 'Perfil'], ca: ['Dibuix tècnic', 'Dièdric', 'Joc', 'Alçat', 'Planta', 'Perfil'], en: ['Technical drawing', 'Orthographic projection', 'Game', 'Front view', 'Top view', 'Side view'] },
+    categoryName: { es: 'Dibujo técnico', ca: 'Dibuix tècnic', en: 'Technical drawing' },
+    imageAlt: { es: 'Juego Reto diédrico con tres vistas y una construcción de cubos.', ca: 'Joc Repte dièdric amb tres vistes i una construcció de cubs.', en: 'Orthographic Challenge with three views and a model built from cubes.' }
   },
     {
       id: 'diedrico', path: 'diedrico/', category: 'drawing',

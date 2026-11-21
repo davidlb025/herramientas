@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080e28">
+  <meta name="description" content="Reconstruye una pieza en 3D a partir de su alzado, planta y perfil. Elige la dificultad y comprueba tus vistas.">
+  <title>Reto diédrico · Caja de Herramientas</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <script src="../shared/theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/toolbox.css">
+  <script defer src="../axonometria/geometry.js"></script>
+  <script defer src="game.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body data-toolbox-app>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="site-header wrap">
+    <a id="hub-back" href="../"><span aria-hidden="true">←</span> Caja de Herramientas</a>
+    <button type="button" class="toolbox-theme" data-toolbox-theme hidden></button>
+  </header>
+  <main class="wrap" id="main">
+    <div class="intro">
+      <div>
+        <h1>Reto diédrico</h1>
+        <p>Reconstruye en 3D la pieza que describen sus vistas.</p>
+      </div>
+      <form id="settings" aria-label="Configurar reto">
+        <label class="difficulty">Dificultad
+          <select id="difficulty"><option value="easy">Fácil</option><option value="medium">Media</option><option value="hard">Difícil</option></select>
+        </label>
+        <label class="profile"><input id="profile" type="checkbox"> Incluir perfil</label>
+        <button class="primary" id="start" type="submit">Empezar reto</button>
+      </form>
+    </div>
+
+    <div class="workbench">
+      <section class="sheet" aria-labelledby="sheet-title">
+        <header class="panel-header">
+          <h2 id="sheet-title">Vistas del reto</h2>
+          <span id="round-level" class="round-level" hidden></span>
+        </header>
+        <div id="sheet-empty" class="sheet-empty">
+          <p>Elige la dificultad y si quieres una vista de perfil. Al empezar aparecerán aquí las vistas que debes reproducir.</p>
+        </div>
+        <div id="drawings" hidden></div>
+        <p id="sheet-note" class="sheet-note" hidden><span class="dash" aria-hidden="true"></span> Arista oculta</p>
+      </section>
+
+      <section class="editor" aria-labelledby="editor-title">
+        <header class="panel-header">
+          <h2 id="editor-title">Tu construcción</h2>
+          <span id="cube-count" hidden>0 cubos</span>
+        </header>
+        <div class="editor-toolbar">
+          <div class="tool-group" role="group" aria-label="Modo de construcción">
+            <button type="button" id="add" aria-pressed="true" disabled><span aria-hidden="true">+</span> Añadir</button>
+            <button type="button" id="remove" aria-pressed="false" disabled><span aria-hidden="true">−</span> Quitar</button>
+          </div>
+          <div class="tool-group" role="group" aria-label="Historial y giro de la vista">
+            <button type="button" id="undo" disabled>Deshacer</button>
+            <button type="button" id="rotate-left" class="turn" title="Girar a la izquierda" aria-label="Girar a la izquierda" disabled>↶</button>
+            <button type="button" id="rotate-right" class="turn" title="Girar a la derecha" aria-label="Girar a la derecha" disabled>↷</button>
+          </div>
+        </div>
+        <div class="stage">
+          <svg id="model" viewBox="0 0 500 328" role="group" aria-label="Rejilla de construcción 3D" aria-describedby="controls-help" tabindex="-1"></svg>
+          <div class="stage-label"><span class="front-marker" aria-hidden="true"></span> Lado del alzado</div>
+          <output id="cursor-label" class="cursor-label" hidden></output>
+        </div>
+        <div id="controls-help" class="controls-help">
+          <p id="mode-help">Pulsa la rejilla o una cara para añadir un cubo.</p>
+          <details><summary>Teclado</summary><p>Con la rejilla enfocada, usa ← → para el ancho, ↑ ↓ para el fondo y Re Pág / Av Pág para la altura. Pulsa Intro para usar la herramienta activa o Supr para quitar el cubo seleccionado.</p></details>
+        </div>
+        <div class="verify-bar">
+          <div>
+            <p id="feedback" role="status" aria-live="polite">Tus vistas aparecerán al verificar.</p>
+            <p id="attempt-count" hidden></p>
+            <a id="comparison-link" href="#sheet-title" hidden>Ver comparación</a>
+          </div>
+          <button class="primary" id="verify" type="button" disabled>Verificar</button>
+        </div>
+      </section>
+    </div>
+    <noscript>Activa JavaScript para generar y resolver el reto.</noscript>
+  </main>
+</body>
+</html>
