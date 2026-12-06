@@ -6,10 +6,25 @@ body {
   --paper-ink: #203b54;
   --paper-muted: #4e6373;
   --paper-rule: #d4d6cd;
+  --paper-grid: #8499a6;
+  --paper-axis: #536f84;
+  --paper-match: #2c694f;
+  --paper-different: #943a31;
   margin: 0;
   background: var(--tb-ground);
   color: var(--tb-ink);
   line-height: 1.45;
+}
+
+:root[data-portfolio-theme="noche"] body {
+  --paper: var(--tb-surface);
+  --paper-ink: var(--tb-ink);
+  --paper-muted: var(--tb-muted);
+  --paper-rule: var(--tb-line);
+  --paper-grid: var(--tb-control);
+  --paper-axis: var(--tb-control);
+  --paper-match: var(--tb-success);
+  --paper-different: var(--tb-danger);
 }
 
 button, select { font: inherit; }
@@ -71,7 +86,8 @@ h1 { font-size: clamp(2.7rem, 5vw, 4.3rem); line-height: 1; letter-spacing: -.06
   display: grid;
   align-items: center;
   padding: 1.5rem;
-  background-image: linear-gradient(#203b540b 1px, transparent 1px), linear-gradient(90deg, #203b540b 1px, transparent 1px);
+  --paper-guide: color-mix(in srgb, var(--paper-grid) 16%, transparent);
+  background-image: linear-gradient(var(--paper-guide) 1px, transparent 1px), linear-gradient(90deg, var(--paper-guide) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 .sheet-empty p { max-width: 32ch; padding: .75rem; background: var(--paper); color: var(--paper-muted); }
@@ -87,14 +103,14 @@ h1 { font-size: clamp(2.7rem, 5vw, 4.3rem); line-height: 1; letter-spacing: -.06
 .drawing figcaption { font-size: .85rem; font-weight: 750; }
 .drawing figcaption small { font-size: .75rem; color: var(--paper-muted); display: block; font-weight: 500; }
 .drawing figure + figure { border-left: 1px dashed var(--paper-rule); }
-.drawing figure[data-result="match"] figcaption small { color: #2c694f; }
-.drawing figure[data-result="different"] figcaption small { color: #943a31; }
+.drawing figure[data-result="match"] figcaption small { color: var(--paper-match); }
+.drawing figure[data-result="different"] figcaption small { color: var(--paper-different); }
 .projection { display: block; width: 100%; height: clamp(86px, 10vw, 142px); margin-top: .2rem; }
 #drawings[data-profile] .projection { height: clamp(76px, 7.7vw, 108px); }
-.projection .grid { stroke: #8499a6; opacity: .35; stroke-width: .65px; }
-.projection .axis { stroke: #536f84; stroke-width: 1px; }
+.projection .grid { stroke: var(--paper-grid); opacity: .35; stroke-width: .65px; }
+.projection .axis { stroke: var(--paper-axis); stroke-width: 1px; }
 .projection .visible { stroke: var(--paper-ink); stroke-width: 2px; }
-.projection .hidden { stroke: #536f84; stroke-width: 1.25px; stroke-dasharray: 4 3; }
+.projection .hidden { stroke: var(--paper-axis); stroke-width: 1.25px; stroke-dasharray: 4 3; }
 .projection path { fill: none; vector-effect: non-scaling-stroke; }
 .sheet-note { display: flex; align-items: center; gap: .45rem; padding: .55rem .95rem; color: var(--paper-muted); font-size: .79rem; }
 .dash { width: 26px; border-top: 1.5px dashed currentColor; }

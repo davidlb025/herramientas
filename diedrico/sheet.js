@@ -78,12 +78,12 @@
     return out;
   }
   function drawing(scene,transform,options={}){
-    const {hidden=true,colors=false,labels=false,stroke=.28}=options,paths=new Map();let out='';
+    const {hidden=true,colors=false,labels=false,stroke=.28,ink=color=>color}=options,paths=new Map();let out='';
     const origin=transform([0,0,0]),unit=transform([1,0,0]),scale=Math.hypot(unit[0]-origin[0],unit[1]-origin[1]),geometry=!options.solution&&(options.partialLines||options.partialPlanes)?partialGeometry(scene,options,scale):scene,segments=geometry.segments;
-    for(const s of segments){if(s.hidden&&!hidden)continue;const color=colors?s.entity.color:(s.hidden?'#7b817b':'#263e33'),key=s.entity.id+(s.hidden?'h':'v'),a=transform(s.a),b=transform(s.b);let p=paths.get(key);if(!p){p={id:s.entity.id,color,hidden:s.hidden,d:''};paths.set(key,p);}p.d+=`M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}`;}
+    for(const s of segments){if(s.hidden&&!hidden)continue;const color=colors?ink(s.entity.color):(s.hidden?'#7b817b':'#263e33'),key=s.entity.id+(s.hidden?'h':'v'),a=transform(s.a),b=transform(s.b);let p=paths.get(key);if(!p){p={id:s.entity.id,color,hidden:s.hidden,d:''};paths.set(key,p);}p.d+=`M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}`;}
     // Hidden strokes first, so coincident visible edges remain continuous.
     for(const p of [...paths.values()].sort((a,b)=>Number(b.hidden)-Number(a.hidden)))out+=`<path data-entity="${esc(p.id)}" d="${p.d}" fill="none" stroke="${p.color}" stroke-width="${p.hidden?stroke*.65:stroke}"${p.hidden?' stroke-dasharray="1.5 1"':''} stroke-linejoin="round" stroke-linecap="round"/>`;
-    for(const p of geometry.points){if(p.hidden&&!hidden)continue;const q=transform(p.p);out+=`<circle data-entity="${esc(p.entity.id)}"${p.kind?' data-purpose="interior-vertex"':''} cx="${n(q[0])}" cy="${n(q[1])}" r="${stroke*2}" fill="${colors?p.entity.color:p.hidden?'#7b817b':'#263e33'}"/>`;}
+    for(const p of geometry.points){if(p.hidden&&!hidden)continue;const q=transform(p.p);out+=`<circle data-entity="${esc(p.entity.id)}"${p.kind?' data-purpose="interior-vertex"':''} cx="${n(q[0])}" cy="${n(q[1])}" r="${stroke*2}" fill="${colors?ink(p.entity.color):p.hidden?'#7b817b':'#263e33'}"/>`;}
     if(labels){const placed=[],bb=options.labelBounds;for(const m of scene.meshes){const xs=m.p.map(p=>p[0]),ys=m.p.map(p=>p[1]),p=transform([Math.min(...xs),Math.min(...ys)]),label=m.entity.name.length>25?m.entity.name.slice(0,24)+'…':m.entity.name,w=label.length*1.4+1;let x=p[0]+1,y=p[1]-1.5;if(bb){x=Math.max(bb.x+2,Math.min(bb.x+bb.w-w-2,x));y=Math.max(bb.y+(bb.labelTop??11),Math.min(bb.y+bb.h-3,y));}for(let tries=0;tries<40&&placed.some(r=>x<r.x+r.w&&x+w>r.x&&y-3<r.y+1&&y>r.y-3);tries++)y+=4;if(bb&&y>bb.y+bb.h-2)continue;placed.push({x,y,w});out+=`<rect x="${n(x-.5)}" y="${n(y-2.8)}" width="${n(w)}" height="3.5" fill="#fff" fill-opacity=".9"/><text x="${n(x)}" y="${n(y)}" font-size="2.5" fill="${colors?root.Geo.textColor(m.entity.color,'#ffffff'):'#526657'}">${esc(label)}</text>`;}}
     if(options.pointLabels)out+=drawVertexLabels(scene,transform,options);
     return out;

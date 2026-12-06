@@ -37,9 +37,9 @@
   function deletePart(){action(e=>G.editPlane(e,part==='vertex'?'delete':'collapse',index));}
   $('outline-delete').onclick=deletePart;$('outline-vm').onclick=()=>{const e=active();if(e)camera(outlineEditable(e)?outlineCamera(e):G.elementCamera(e,'vm'),`VM · ${e.name}`,true);};
   function handles(e){const p=(outlineEditable(e)?outlineVertices(e):G.mesh(e).vertices).map(toScreen);return e.type==='line'?p.map((q,i)=>({p:q,kind:'end',index:i})):p.map((q,i)=>({p:q,kind:'vertex',index:i})).concat(p.map((q,i)=>({p:G.lerp(q,p[(i+1)%p.length],.5),kind:'edge',index:i})));}
-  function draw(){const e=active();if(!e)return;const hs=handles(e);ctx.save();ctx.setLineDash([]);
-    if(outlineEditable(e)&&part==='edge'){const vs=outlineVertices(e);strokeWorld(vs[index],vs[(index+1)%vs.length],'#163f35',3);}
-    for(const h of hs){const q=h.p,chosen=h.kind===part&&h.index===index;ctx.beginPath();if(h.kind==='edge')ctx.rect(q[0]-4,q[1]-4,8,8);else ctx.arc(q[0],q[1],chosen?7:6,0,Math.PI*2);ctx.fillStyle=chosen?'#163f35':'#fff';ctx.fill();ctx.strokeStyle='#163f35';ctx.lineWidth=2;ctx.stroke();if(h.kind!=='edge'){ctx.font='600 12px Segoe UI';const label=e.type==='line'?'AB'[h.index]:'V'+(h.index+1);ctx.lineWidth=4;ctx.strokeStyle='#f3faff';ctx.strokeText(label,q[0]+10,q[1]-10);ctx.fillStyle='#163f35';ctx.fillText(label,q[0]+10,q[1]-10);}}
+  function draw(palette){const e=active();if(!e)return;const hs=handles(e);ctx.save();ctx.setLineDash([]);
+    if(outlineEditable(e)&&part==='edge'){const vs=outlineVertices(e);strokeWorld(vs[index],vs[(index+1)%vs.length],palette.accent,3);}
+    for(const h of hs){const q=h.p,chosen=h.kind===part&&h.index===index;ctx.beginPath();if(h.kind==='edge')ctx.rect(q[0]-4,q[1]-4,8,8);else ctx.arc(q[0],q[1],chosen?7:6,0,Math.PI*2);ctx.fillStyle=chosen?palette.accent:palette.paper;ctx.fill();ctx.strokeStyle=palette.accent;ctx.lineWidth=2;ctx.stroke();if(h.kind!=='edge'){ctx.font='600 12px Segoe UI';const label=e.type==='line'?'AB'[h.index]:'V'+(h.index+1);ctx.lineWidth=4;ctx.strokeStyle=palette.paper;ctx.strokeText(label,q[0]+10,q[1]-10);ctx.fillStyle=palette.accent;ctx.fillText(label,q[0]+10,q[1]-10);}}
     ctx.restore();
   }
   function swallow(ev){ev.preventDefault();ev.stopImmediatePropagation();}

@@ -24,6 +24,7 @@ function draw(){
   if(!cachedScene||sceneKey!==key){cachedScene=G.scene(m,view.camera);sceneKey=key;}
   $('ground').setAttribute('viewBox',`0 0 ${width} ${height}`);$('ground').innerHTML=display.grid?R.grid(view.camera,transform):'';
   renderer.render(m,view.camera,transform,width,height,selection,display.faces);
+  scene.toggleAttribute('data-shaded', display.faces);
   scene.setAttribute('viewBox',`0 0 ${width} ${height}`);scene.innerHTML=R.paths(cachedScene,transform,{hidden:display.hidden,selection,stroke:1.55})+(ghost?R.ghost(ghost.block,view.camera,transform,ghost.ok):'');
   $('axis-compass').innerHTML=R.compass(view.camera);
 }
