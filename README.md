@@ -14,6 +14,13 @@ y las aplicaciones, cada una en su propia carpeta.
 - `pizarradt/index.html`: Pizarra DT, taller de dibujo técnico con construcciones
   geométricas, capas, importación de PDF e imágenes y exportación PDF / PNG / SVG.
   Conserva su interfaz en español y permite volver al hub con el idioma de entrada.
+- `pizarra_investigacion/index.html`: tablero de corcho con post-its, imágenes,
+  documentos PDF y Markdown y chinchetas configurables. Activa Hilo y elige
+  dos chinchetas para unirlas. Los documentos se abren al pulsar su ficha y la
+  pizarra se guarda automáticamente en el navegador. El botón de la barra
+  oculta la cabecera y encuadra toda la pizarra en una vista fija, con los
+  controles flotando sobre el corcho. Cada foto
+  admite un título opcional y puede mostrarse con o sin fondo de papel.
 - `voz_en_off_adder/index.html`: Voz en off, editor local en un único HTML para
   añadir audio o grabar narración sobre MP4, WebM y WebP. Permite ajustar la mezcla,
   sincronización y encuadre, y exportar MP4 (si el navegador lo admite), WebM o WAV.

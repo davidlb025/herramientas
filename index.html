@@ -59,6 +59,7 @@
       <div id="categories" class="categories" role="group" aria-label="Filtrar por categoría" data-i18n-aria="filter" hidden></div>
       <div id="tools" class="tools"></div>
       <noscript><p><a href="reto_diedrico/">Abrir Reto diédrico</a></p></noscript>
+      <noscript><p><a href="pizarra_investigacion/">Abrir Pizarra de investigación</a></p></noscript>
       <p id="result-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
       <div id="no-results" class="empty" hidden><h3 data-i18n="noResults">No hay coincidencias.</h3><p data-i18n="tryAgain">Prueba con otro nombre o vuelve a ver todas las herramientas.</p><button id="clear-search" class="text-link"><span data-i18n="clear">Ver todas las herramientas</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
       <div id="empty-catalog" class="empty" hidden><h3 data-i18n="empty">Las herramientas están en camino.</h3><p data-i18n="emptyDescription">Aquí encontrarás las aplicaciones cuando estén disponibles.</p></div>
@@ -75,6 +76,16 @@
 <script id="tool-catalog">
 /* Add one entry per published app. Paths are relative to this hub, never to /. */
 window.toolboxTools = [
+  {
+    id: 'pizarra-investigacion', path: 'pizarra_investigacion/', category: 'organization',
+    image: 'pizarra_investigacion/portada.webp', imageWidth: 1280, imageHeight: 780,
+    name: { es: 'Pizarra de investigación', ca: 'Pissarra d’investigació', en: 'Investigation Board' },
+    summary: { es: 'Cuelga pistas en un tablero de corcho y únelas con hilos.', ca: 'Penja pistes en un tauler de suro i uneix-les amb fils.', en: 'Pin clues to a corkboard and connect them with thread.' },
+    description: { es: 'Organiza post-its, imágenes, PDF y Markdown con chinchetas e hilos de colores.', ca: 'Organitza notes adhesives, imatges, PDF i Markdown amb xinxetes i fils de colors.', en: 'Organize sticky notes, images, PDFs and Markdown with colored pins and threads.' },
+    tags: { es: ['Corcho', 'Investigación', 'Notas', 'Post-it', 'PDF', 'Markdown'], ca: ['Suro', 'Investigació', 'Notes', 'PDF', 'Markdown'], en: ['Corkboard', 'Investigation', 'Sticky notes', 'PDF', 'Markdown'] },
+    categoryName: { es: 'Organización', ca: 'Organització', en: 'Organization' },
+    imageAlt: { es: 'Pizarra de corcho con un plano, notas y documentos conectados por hilos.', ca: 'Tauler de suro amb un plànol, notes i documents connectats per fils.', en: 'Corkboard with a map, notes and documents connected by threads.' }
+  },
   {
     id: 'axonometria', path: 'axonometria/', category: 'drawing',
     image: 'axonometria/portada.png', imageWidth: 1280, imageHeight: 780,
